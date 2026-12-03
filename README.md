@@ -1,13 +1,19 @@
-# Tony Assets — Audio
+# Tony Assets
 
-This folder contains the supplied audio assets, renamed for consistent use.
+A collection of audio assets for video and content production.
 
-- heartbeat.mp3
-- deep-thud.mp3
-- rising-dread.mp3
-- slow-clock.mp3
-- clicking.mp3
-- riser.mp3
-- woosh-transition.mp3
-- clock-ticking.mp3
-- netflix-documentary.wav
+## Audio library
+
+All sound files are stored in the `audio/` directory.
+
+| File | Description |
+|---|---|
+| `heartbeat.mp3` | Cinematic heartbeat |
+| `deep-thud.mp3` | Deep cinematic impact |
+| `rising-dread.mp3` | Rising suspense / tension bed |
+| `slow-clock.mp3` | Slow cinematic clock |
+| `clicking.mp3` | Clicking sound effect |
+| `riser.mp3` | Short riser |
+| `woosh-transition.mp3` | Whoosh transition |
+| `clock-ticking.mp3` | Clock ticking sound effect |
+| `netflix-documentary.wav` | Documentary-style background music |
