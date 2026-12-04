@@ -6,29 +6,153 @@
   "agenda": "SAFETY · E-BIKES · OFFICES · SUBWAY · WEATHER",
   "question": "What happened in New York today?"
  },
- "voice": {"introAt": 0.6, "end": 55.248},
+ "voice": {
+  "introAt": 0.6,
+  "end": 55.248
+ },
  "scenes": [
-  {"id": "s1", "frames": 237, "voStart": 1.86},
-  {"id": "s2", "frames": 294, "voStart": 9.43},
-  {"id": "s3", "frames": 293, "voStart": 18.86},
-  {"id": "s4", "frames": 387, "voStart": 28.27},
-  {"id": "s5", "frames": 300, "voStart": 40.76},
-  {"id": "s6", "frames": 105, "voStart": 50.47},
-  {"id": "s7", "frames": 135, "voStart": 51.92}
+  {
+   "id": "s1",
+   "frames": 237,
+   "voStart": 1.86
+  },
+  {
+   "id": "s2",
+   "frames": 294,
+   "voStart": 9.43
+  },
+  {
+   "id": "s3",
+   "frames": 293,
+   "voStart": 18.86
+  },
+  {
+   "id": "s4",
+   "frames": 387,
+   "voStart": 28.27
+  },
+  {
+   "id": "s5",
+   "frames": 195,
+   "voStart": 40.76
+  },
+  {
+   "id": "s6",
+   "frames": 150,
+   "voStart": 50.47
+  },
+  {
+   "id": "s7",
+   "frames": 84,
+   "voStart": 51.92
+  }
  ],
  "stories": {
   "s1": {
    "kicker": "SAFETY · NYPD DATA",
-   "headline": ["SHOOTINGS HIT", "A RECORD LOW"],
+   "headline": [
+    "SHOOTINGS HIT",
+    "A RECORD LOW"
+   ],
    "accent": "red",
    "borough": "Bronx",
    "lon": -73.9238,
    "lat": 40.8264,
    "mapBox": 4500,
    "cy": 720,
-   "aerial": {"widths": [7000, 2200, 900], "vend": 700, "open": 1.7, "full": 3.1, "ring": 125, "tcut": 99},
-   "overlay": {"type": "borough", "line1": "THE BRONX · BOROUGH-WIDE DATA", "line2": "VIEW NEAR E 161 ST · NOT A CRIME SCENE"},
-   "particles": {"kind": "incident", "seed": 4, "actors": [{"role": "bystander", "path": [[0, -2.0, -0.8], [2.4, -0.4, -0.8]]}, {"role": "bystander", "path": [[0, 1.6, 0.2], [2.4, 0.1, 0.2]], "body": "f"}, {"role": "bystander", "path": [[0, -0.6, -2.0], [2.4, 0.9, -2.0]]}, {"role": "bystander", "path": [[0, 0.9, 1.3]], "face": -30}, {"role": "bystander", "path": [[0, -1.4, 0.9]], "face": 25, "body": "f"}]},
+   "aerial": {
+    "widths": [
+     7000,
+     2200,
+     900
+    ],
+    "vend": 700,
+    "open": 1.7,
+    "full": 3.1,
+    "ring": 125,
+    "tcut": 99,
+    "move": "diag"
+   },
+   "overlay": {
+    "type": "borough",
+    "line1": "THE BRONX · BOROUGH-WIDE DATA",
+    "line2": "VIEW NEAR E 161 ST · NOT A CRIME SCENE"
+   },
+   "particles": {
+    "kind": "incident",
+    "seed": 4,
+    "actors": [
+     {
+      "role": "bystander",
+      "path": [
+       [
+        0,
+        -2.0,
+        -0.8
+       ],
+       [
+        2.4,
+        -0.4,
+        -0.8
+       ]
+      ]
+     },
+     {
+      "role": "bystander",
+      "path": [
+       [
+        0,
+        1.6,
+        0.2
+       ],
+       [
+        2.4,
+        0.1,
+        0.2
+       ]
+      ],
+      "body": "f"
+     },
+     {
+      "role": "bystander",
+      "path": [
+       [
+        0,
+        -0.6,
+        -2.0
+       ],
+       [
+        2.4,
+        0.9,
+        -2.0
+       ]
+      ]
+     },
+     {
+      "role": "bystander",
+      "path": [
+       [
+        0,
+        0.9,
+        1.3
+       ]
+      ],
+      "face": -30
+     },
+     {
+      "role": "bystander",
+      "path": [
+       [
+        0,
+        -1.4,
+        0.9
+       ]
+      ],
+      "face": 25,
+      "body": "f"
+     }
+    ]
+   },
    "cards": [
     {
      "type": "number",
@@ -56,16 +180,37 @@
   },
   "s2": {
    "kicker": "CITY HALL",
-   "headline": ["COUNCIL VOTES TO", "BAN FASTEST E-BIKES"],
+   "headline": [
+    "COUNCIL VOTES TO",
+    "BAN FASTEST E-BIKES"
+   ],
    "accent": "red",
    "borough": "Manhattan",
    "lon": -74.00593,
    "lat": 40.71274,
    "mapBox": 4500,
    "cy": 720,
-   "aerial": {"widths": [7000, 2200, 900], "vend": 700, "open": 1.7, "full": 3.2, "ring": 125, "tcut": 5.6},
-   "overlay": {"type": "ring", "label": "NEAR CITY HALL PARK"},
-   "particles": {"kind": "crowd", "seed": 5},
+   "aerial": {
+    "widths": [
+     7000,
+     2200,
+     900
+    ],
+    "vend": 700,
+    "open": 1.7,
+    "full": 3.2,
+    "ring": 125,
+    "tcut": 5.6,
+    "move": "turn"
+   },
+   "overlay": {
+    "type": "ring",
+    "label": "NEAR CITY HALL PARK"
+   },
+   "particles": {
+    "kind": "crowd",
+    "seed": 5
+   },
    "cards": [
     {
      "type": "lines",
@@ -89,16 +234,100 @@
   },
   "s3": {
    "kicker": "ECONOMY",
-   "headline": ["OFFICE ASKING RENT", "NEARS A RECORD"],
+   "headline": [
+    "OFFICE ASKING RENT",
+    "NEARS A RECORD"
+   ],
    "accent": "amber",
    "borough": "Manhattan",
    "lon": -74.0119,
    "lat": 40.7108,
    "mapBox": 4500,
    "cy": 720,
-   "aerial": {"widths": [7000, 2200, 900], "vend": 720, "open": 1.8, "full": 3.3, "ring": 125, "tcut": 99},
-   "overlay": {"type": "ring", "label": "WORLD TRADE CENTER AREA"},
-   "particles": {"kind": "incident", "seed": 6, "props": [{"model": "storefront", "z": -3.0, "face": 0}], "actors": [{"role": "bystander", "path": [[0, -2.2, 0.2], [3.2, -0.2, 0.2]]}, {"role": "bystander", "path": [[0, 2.0, 1.0], [3.2, 0.3, 1.0]], "body": "f"}, {"role": "bystander", "path": [[0, -1.0, -1.3]], "face": 180}, {"role": "bystander", "path": [[0, 1.2, -1.0]], "face": 170, "body": "f"}]},
+   "aerial": {
+    "widths": [
+     7000,
+     2200,
+     900
+    ],
+    "vend": 720,
+    "open": 1.8,
+    "full": 3.3,
+    "ring": 125,
+    "tcut": 99,
+    "move": "reveal"
+   },
+   "overlay": {
+    "type": "ring",
+    "label": "WORLD TRADE CENTER AREA"
+   },
+   "particles": {
+    "kind": "incident",
+    "seed": 6,
+    "props": [
+     {
+      "model": "storefront",
+      "z": -3.0,
+      "face": 0
+     }
+    ],
+    "actors": [
+     {
+      "role": "bystander",
+      "path": [
+       [
+        0,
+        -2.2,
+        0.2
+       ],
+       [
+        3.2,
+        -0.2,
+        0.2
+       ]
+      ]
+     },
+     {
+      "role": "bystander",
+      "path": [
+       [
+        0,
+        2.0,
+        1.0
+       ],
+       [
+        3.2,
+        0.3,
+        1.0
+       ]
+      ],
+      "body": "f"
+     },
+     {
+      "role": "bystander",
+      "path": [
+       [
+        0,
+        -1.0,
+        -1.3
+       ]
+      ],
+      "face": 180
+     },
+     {
+      "role": "bystander",
+      "path": [
+       [
+        0,
+        1.2,
+        -1.0
+       ]
+      ],
+      "face": 170,
+      "body": "f"
+     }
+    ]
+   },
    "cards": [
     {
      "type": "number",
@@ -126,24 +355,54 @@
   },
   "s4": {
    "kicker": "TRANSIT",
-   "headline": ["WEEKEND SUBWAY", "CHANGES"],
+   "headline": [
+    "WEEKEND SUBWAY",
+    "CHANGES"
+   ],
    "accent": "amber",
    "borough": "Manhattan",
    "lon": -73.93,
    "lat": 40.8545,
    "mapBox": 7000,
    "cy": 780,
-   "aerial": {"widths": [16000, 8600, 5400], "vend": 5600, "open": 1.8, "full": 3.3, "ring": 0, "tcut": 9.5},
+   "aerial": {
+    "widths": [
+     16000,
+     8600,
+     5400
+    ],
+    "vend": 5600,
+    "open": 1.8,
+    "full": 3.3,
+    "ring": 0,
+    "tcut": 9.5,
+    "move": "along"
+   },
    "overlay": {
     "type": "line",
     "ends": [
-     {"label": "168 ST", "lon": -73.939561, "lat": 40.840719, "east": -805, "north": -1534},
-     {"label": "207 ST", "lon": -73.919899, "lat": 40.868072, "east": 850, "north": 1511}
+     {
+      "label": "168 ST",
+      "lon": -73.939561,
+      "lat": 40.840719,
+      "east": -805,
+      "north": -1534
+     },
+     {
+      "label": "207 ST",
+      "lon": -73.919899,
+      "lat": 40.868072,
+      "east": 850,
+      "north": 1511
+     }
     ],
     "line1": "UPPER MANHATTAN",
     "line2": "STRAIGHT LINE · APPROXIMATE"
    },
-   "particles": {"kind": "platform", "seed": 9},
+   "particles": {
+    "kind": "platform",
+    "seed": 9
+   },
    "cards": [
     {
      "type": "rotate",
@@ -151,7 +410,13 @@
      "h": 126,
      "at": 0.5,
      "steps": [
-      {"until": 2.8, "label": "TODAY · NYC DOT", "main": "Gridlock Alert Day", "sub": "Walk, bike or take transit if you can", "mainSize": 38},
+      {
+       "until": 2.8,
+       "label": "TODAY · NYC DOT",
+       "main": "Gridlock Alert Day",
+       "sub": "Walk, bike or take transit if you can",
+       "mainSize": 38
+      },
       {
        "until": 5.1,
        "label": "SATURDAY + SUNDAY · MTA PLANNED WORK",
@@ -166,7 +431,13 @@
        "sub": "Reported by PIX11 · MTA planned work",
        "mainSize": 38
       },
-      {"until": null, "label": "REPLACEMENT SERVICE", "main": "Free shuttle buses", "sub": "Check mta.info before you travel", "mainSize": 38}
+      {
+       "until": null,
+       "label": "REPLACEMENT SERVICE",
+       "main": "Free shuttle buses",
+       "sub": "Check mta.info before you travel",
+       "mainSize": 38
+      }
      ]
     }
    ]
@@ -174,183 +445,596 @@
  },
  "weather": {
   "kicker": "WEATHER · FORECAST",
-  "headline": ["RAIN TONIGHT,", "MILD SATURDAY"],
+  "headline": [
+   "RAIN TONIGHT,",
+   "MILD SATURDAY"
+  ],
   "accent": "amber",
   "badge": "FORECAST · NWS",
   "source": "NWS NEW YORK · CENTRAL PARK · ISSUED THU 5:06 PM ET",
-  "rain": {"from": 2.7, "fade": 6.5},
+  "rain": {
+   "from": 2.7,
+   "fade": 6.5
+  },
   "columns": [
-   {"label": "TODAY", "value": "57°", "note": "Partly sunny", "at": 0.5, "accent": "white", "color": "white", "size": 132},
-   {"label": "TONIGHT", "value": "RAIN", "note": "After 10 PM · 100%", "at": 2.8, "accent": "#6f9fe0", "color": "#8fc0ff", "size": 104},
-   {"label": "SATURDAY", "value": "65°", "note": "Cloudy, then sunny", "at": 4.3, "accent": "amber", "color": "amber", "size": 132}
+   {
+    "label": "TODAY",
+    "value": "57°",
+    "note": "Partly sunny",
+    "at": 0.5,
+    "accent": "white",
+    "color": "white",
+    "size": 132
+   },
+   {
+    "label": "TONIGHT",
+    "value": "RAIN",
+    "note": "After 10 PM · 100%",
+    "at": 2.8,
+    "accent": "#6f9fe0",
+    "color": "#8fc0ff",
+    "size": 104
+   },
+   {
+    "label": "SATURDAY",
+    "value": "65°",
+    "note": "Cloudy, then sunny",
+    "at": 4.3,
+    "accent": "amber",
+    "color": "amber",
+    "size": 132
+   }
   ],
-  "chips": [{"text": "CRIME?", "at": 6.82}, {"text": "BIKES?", "at": 7.38}, {"text": "TRAINS?", "at": 8.0}]
+  "chips": []
  },
  "sound": {
   "loops": [
-   {"file": "heartbeat.mp3", "from": "s1", "to": "s2", "gain": 0.22},
-   {"file": "clock-ticking.mp3", "from": "s3", "to": "s4", "gain": 0.09},
-   {"file": "slow-clock.mp3", "from": "s4", "to": "s5", "gain": 0.16}
+   {
+    "file": "heartbeat.mp3",
+    "from": "s1",
+    "to": "s2",
+    "gain": 0.22
+   },
+   {
+    "file": "clock-ticking.mp3",
+    "from": "s3",
+    "to": "s4",
+    "gain": 0.09
+   },
+   {
+    "file": "slow-clock.mp3",
+    "from": "s4",
+    "to": "s5",
+    "gain": 0.16
+   }
   ],
-  "riserBefore": ["s1", "s7"],
-  "extraThuds": [["s2", 5.6], ["s4", 9.5]],
-  "clicks": [["s1", 3.5], ["s3", 3.3]]
+  "riserBefore": [
+   "s1",
+   "s7"
+  ],
+  "extraThuds": [
+   [
+    "s2",
+    5.6
+   ],
+   [
+    "s4",
+    9.5
+   ]
+  ],
+  "clicks": [
+   [
+    "s1",
+    3.5
+   ],
+   [
+    "s3",
+    3.3
+   ]
+  ]
  },
  "captions": {
   "s1": [
-   [2, "The"],
-   [2.16, "NYPD"],
-   [2.96, "says"],
+   [
+    2,
+    "The"
+   ],
+   [
+    2.16,
+    "NYPD"
+   ],
+   [
+    2.96,
+    "says"
+   ],
    "|",
-   [3.28, "shootings"],
-   [3.76, "hit"],
-   [3.92, "a"],
-   [4.08, "record", 1],
-   [4.48, "low:", 1],
+   [
+    3.28,
+    "shootings"
+   ],
+   [
+    3.76,
+    "hit"
+   ],
+   [
+    3.92,
+    "a"
+   ],
+   [
+    4.08,
+    "record",
+    1
+   ],
+   [
+    4.48,
+    "low:",
+    1
+   ],
    "|",
-   [5.36, "584", 1],
-   [6.64, "through"],
-   [7.04, "November,"],
+   [
+    5.36,
+    "584",
+    1
+   ],
+   [
+    6.64,
+    "through"
+   ],
+   [
+    7.04,
+    "November,"
+   ],
    "|",
-   [7.68, "down"],
-   [8, "more"],
-   [8.16, "than"],
-   [8.4, "10%.", 1]
+   [
+    7.68,
+    "down"
+   ],
+   [
+    8,
+    "more"
+   ],
+   [
+    8.16,
+    "than"
+   ],
+   [
+    8.4,
+    "10%.",
+    1
+   ]
   ],
   "s2": [
-   [9.68, "The"],
-   [9.84, "City"],
-   [10.08, "Council"],
-   [10.48, "passed"],
+   [
+    9.68,
+    "The"
+   ],
+   [
+    9.84,
+    "City"
+   ],
+   [
+    10.08,
+    "Council"
+   ],
+   [
+    10.48,
+    "passed"
+   ],
    "|",
-   [10.8, "a"],
-   [10.96, "ban", 1],
-   [11.28, "on"],
-   [11.4, "the"],
-   [11.6, "fastest", 1],
-   [12.16, "e-bikes.", 1],
+   [
+    10.8,
+    "a"
+   ],
+   [
+    10.96,
+    "ban",
+    1
+   ],
+   [
+    11.28,
+    "on"
+   ],
+   [
+    11.4,
+    "the"
+   ],
+   [
+    11.6,
+    "fastest",
+    1
+   ],
+   [
+    12.16,
+    "e-bikes.",
+    1
+   ],
    "|",
-   [13.12, "Sales"],
-   [13.52, "would"],
-   [13.68, "end"],
-   [14, "after"],
-   [14.32, "a"],
-   [14.48, "year.", 1],
+   [
+    13.12,
+    "Sales"
+   ],
+   [
+    13.52,
+    "would"
+   ],
+   [
+    13.68,
+    "end"
+   ],
+   [
+    14,
+    "after"
+   ],
+   [
+    14.32,
+    "a"
+   ],
+   [
+    14.48,
+    "year.",
+    1
+   ],
    "|",
-   [15.2, "Next"],
-   [15.44, "stop,"],
-   [16.12, "the"],
-   [16.24, "mayor.", 1],
+   [
+    15.2,
+    "Next"
+   ],
+   [
+    15.44,
+    "stop,"
+   ],
+   [
+    16.12,
+    "the"
+   ],
+   [
+    16.24,
+    "mayor.",
+    1
+   ],
    "|",
-   [17.04, "Delivery"],
-   [17.52, "workers"],
-   [17.92, "protested.", 1]
+   [
+    17.04,
+    "Delivery"
+   ],
+   [
+    17.52,
+    "workers"
+   ],
+   [
+    17.92,
+    "protested.",
+    1
+   ]
   ],
   "s3": [
-   [19.12, "In"],
-   [19.32, "Manhattan,"],
+   [
+    19.12,
+    "In"
+   ],
+   [
+    19.32,
+    "Manhattan,"
+   ],
    "|",
-   [20.08, "the"],
-   [20.32, "average"],
-   [20.56, "office"],
+   [
+    20.08,
+    "the"
+   ],
+   [
+    20.32,
+    "average"
+   ],
+   [
+    20.56,
+    "office"
+   ],
    "|",
-   [20.96, "asking"],
-   [21.36, "rent"],
-   [21.64, "reached"],
+   [
+    20.96,
+    "asking"
+   ],
+   [
+    21.36,
+    "rent"
+   ],
+   [
+    21.64,
+    "reached"
+   ],
    "|",
-   [22.08, "$79.94", 1],
-   [24.24, "a"],
-   [24.32, "square"],
-   [24.8, "foot,"],
+   [
+    22.08,
+    "$79.94",
+    1
+   ],
+   [
+    24.24,
+    "a"
+   ],
+   [
+    24.32,
+    "square"
+   ],
+   [
+    24.8,
+    "foot,"
+   ],
    "|",
-   [25.28, "Colliers"],
-   [25.84, "says."],
+   [
+    25.28,
+    "Colliers"
+   ],
+   [
+    25.84,
+    "says."
+   ],
    "|",
-   [26.4, "That"],
-   [26.64, "is"],
-   [26.96, "nearly", 1],
-   [27.36, "a", 1],
-   [27.6, "record.", 1]
+   [
+    26.4,
+    "That"
+   ],
+   [
+    26.64,
+    "is"
+   ],
+   [
+    26.96,
+    "nearly",
+    1
+   ],
+   [
+    27.36,
+    "a",
+    1
+   ],
+   [
+    27.6,
+    "record.",
+    1
+   ]
   ],
   "s4": [
-   [28.56, "Today"],
-   [29.04, "is"],
-   [29.2, "a"],
-   [29.36, "Gridlock", 1],
-   [29.92, "Alert", 1],
-   [30.32, "Day.", 1],
+   [
+    28.56,
+    "Today"
+   ],
+   [
+    29.04,
+    "is"
+   ],
+   [
+    29.2,
+    "a"
+   ],
+   [
+    29.36,
+    "Gridlock",
+    1
+   ],
+   [
+    29.92,
+    "Alert",
+    1
+   ],
+   [
+    30.32,
+    "Day.",
+    1
+   ],
    "|",
-   [30.96, "This"],
-   [31.24, "weekend,"],
+   [
+    30.96,
+    "This"
+   ],
+   [
+    31.24,
+    "weekend,"
+   ],
    "|",
-   [31.8, "there"],
-   [31.92, "are"],
-   [32.16, "no", 1],
-   [32.4, "C", 1],
-   [32.64, "trains.", 1],
+   [
+    31.8,
+    "there"
+   ],
+   [
+    31.92,
+    "are"
+   ],
+   [
+    32.16,
+    "no",
+    1
+   ],
+   [
+    32.4,
+    "C",
+    1
+   ],
+   [
+    32.64,
+    "trains.",
+    1
+   ],
    "|",
-   [33.44, "And"],
-   [33.6, "from"],
-   [33.76, "late"],
-   [33.92, "tonight"],
+   [
+    33.44,
+    "And"
+   ],
+   [
+    33.6,
+    "from"
+   ],
+   [
+    33.76,
+    "late"
+   ],
+   [
+    33.92,
+    "tonight"
+   ],
    "|",
-   [34.28, "to"],
-   [34.4, "early"],
-   [34.72, "Monday,"],
+   [
+    34.28,
+    "to"
+   ],
+   [
+    34.4,
+    "early"
+   ],
+   [
+    34.72,
+    "Monday,"
+   ],
    "|",
-   [35.44, "no", 1],
-   [35.76, "A", 1],
-   [36, "trains", 1],
+   [
+    35.44,
+    "no",
+    1
+   ],
+   [
+    35.76,
+    "A",
+    1
+   ],
+   [
+    36,
+    "trains",
+    1
+   ],
    "|",
-   [36.48, "between"],
-   [36.8, "168th", 1],
+   [
+    36.48,
+    "between"
+   ],
+   [
+    36.8,
+    "168th",
+    1
+   ],
    "|",
-   [37.8, "and"],
-   [38, "207th", 1],
-   [38.88, "Streets."],
+   [
+    37.8,
+    "and"
+   ],
+   [
+    38,
+    "207th",
+    1
+   ],
+   [
+    38.88,
+    "Streets."
+   ],
    "|",
-   [39.68, "Take"],
-   [39.88, "the"],
-   [40, "free", 1],
-   [40.24, "shuttle.", 1]
+   [
+    39.68,
+    "Take"
+   ],
+   [
+    39.88,
+    "the"
+   ],
+   [
+    40,
+    "free",
+    1
+   ],
+   [
+    40.24,
+    "shuttle.",
+    1
+   ]
   ],
   "s5": [
-   [41.04, "Partly"],
-   [41.36, "sunny"],
-   [41.68, "today,"],
+   [
+    41.04,
+    "Partly"
+   ],
+   [
+    41.36,
+    "sunny"
+   ],
+   [
+    41.68,
+    "today,"
+   ],
    "|",
-   [42.24, "near"],
-   [42.4, "57.", 1],
+   [
+    42.24,
+    "near"
+   ],
+   [
+    42.4,
+    "57.",
+    1
+   ],
    "|",
-   [43.6, "Rain", 1],
-   [43.88, "after"],
-   [44.08, "10"],
-   [44.32, "tonight."],
+   [
+    43.6,
+    "Rain",
+    1
+   ],
+   [
+    43.88,
+    "after"
+   ],
+   [
+    44.08,
+    "10"
+   ],
+   [
+    44.32,
+    "tonight."
+   ],
    "|",
-   [45.12, "Saturday,"],
-   [45.84, "near"],
-   [46, "65.", 1],
-   "|",
-   [47.48, "Crime,"],
-   [48.04, "bikes,"],
-   [48.6, "or"],
-   [48.72, "trains?"],
-   "|",
-   [49.6, "Comment"],
-   [49.92, "below.", 1]
+   [
+    45.12,
+    "Saturday,"
+   ],
+   [
+    45.84,
+    "near"
+   ],
+   [
+    46,
+    "65.",
+    1
+   ]
   ],
-  "s6": [[50.72, "Which"], [50.96, "borough", 1], "|", [51.28, "are"], [51.44, "you"], [51.6, "in?"]],
+  "s6": [
+   [
+    50.72,
+    "Which"
+   ],
+   [
+    50.96,
+    "borough",
+    1
+   ],
+   "|",
+   [
+    51.28,
+    "are"
+   ],
+   [
+    51.44,
+    "you"
+   ],
+   [
+    51.6,
+    "in?"
+   ]
+  ],
   "s7": [
-   [52.28, "Follow"],
-   [52.56, "TONY,", 1],
-   "|",
-   [53.28, "for"],
-   [53.44, "New"],
-   [53.6, "York"],
-   "|",
-   [54.08, "without"],
-   [54.44, "the"],
-   [54.56, "noise."]
+   [
+    52.28,
+    "Follow"
+   ],
+   [
+    52.56,
+    "TONY.",
+    1
+   ]
   ]
  }
 }

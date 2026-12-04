@@ -65,7 +65,7 @@ if journey:   # same timeline as journey() in three/index.html
         if st.get('particles'):
             tc=D_*.6 if st['overlay']['type']=='line' else 4.8*q
             add(S,thud,t0+tc,.18,.005,.5)                                  # particle scene opens
-        add(S,thud,t0+D_-1.7*q,.10,.005,.5)                                # zoom back out
+        add(S,thud,t0+D_-.6,.10,.005,.5)                                # zoom back out
     BN=['manhattan','brooklyn','queens','bronx','staten']
     s6=next(c for c in E['scenes'] if c['id']=='s6')
     for i,n in enumerate(BN):                                              # one click per borough

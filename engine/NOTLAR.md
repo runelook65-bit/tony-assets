@@ -83,3 +83,13 @@ Motoru indirirken `three/poses.bin` de indirilmeli. Yeniden üretmek için `scri
 `three/groups.bin` de indirilmeli; yeniden üretmek için `scripts/groups.py`.
 `three/vehicles.bin` de indirilmeli; yeniden üretmek için `scripts/vehicles.py`.
 `three/props.bin` de indirilmeli; yeniden üretmek için `scripts/props.py`.
+
+## Yönetmen düzeltmeleri (4 Aralık 2026 akşamı, onaylı; yukarıdaki yapıyla çelişirse bu geçerli)
+- Haber çıkışı 0,6 sn: sahne daire olarak pine kapanır, harita doğrudan sonraki habere uçar (parlama yok, eski yoldan geri dönüş yok). Parçacık süresi = (sahne − 0,6) − 4,8q; ulaşım hattında (sahne − 0,6) − 0,6·sahne.
+- Hava fotoğrafı hareketi `aerial.move`: "diag" (çapraz kayma), "turn" (dönerek yaklaşma), "reveal" (yakından açılıp dalma), "along" (yalnız line: ikinci istasyondan birinciye uçuş). Boşsa haber sırasına göre seçilir; art arda aynı hareketi kullanma.
+- Parçacık kamerası daha geniş döner ve daha çok yaklaşır; yön `seed` tek/çift sayısına göre değişir.
+- Hava bölümü kısa (yaklaşık 6,5 sn, s5 ~195 kare); yorum çipleri yok (`weather.chips: []`). Tek soru ilçe sorusudur.
+- Kapanış seslendirmesi yalnız "Follow TONY." (s7 ~84 kare).
+- `drv.js`, `out/intro_holo.mp4` varsa son karesini `three/assets/intro_last.jpg` yapar (girişten ilk habere siyah karesiz geçiş). Bu yüzden önce intro.py, sonra drv.js çalıştır.
+- Kare sayıları değişince `drv.js range` aralıklarını init çıktısındaki toplama göre güncelle.
+- Bilinen zayıflık: sayaç dönerken çok kısa süre ara rakam görünür; parçacık figürleri açılışta sönük.
