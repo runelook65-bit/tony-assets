@@ -93,3 +93,13 @@ Motoru indirirken `three/poses.bin` de indirilmeli. Yeniden üretmek için `scri
 - `drv.js`, `out/intro_holo.mp4` varsa son karesini `three/assets/intro_last.jpg` yapar (girişten ilk habere siyah karesiz geçiş). Bu yüzden önce intro.py, sonra drv.js çalıştır.
 - Kare sayıları değişince `drv.js range` aralıklarını init çıktısındaki toplama göre güncelle.
 - Bilinen zayıflık: sayaç dönerken çok kısa süre ara rakam görünür; parçacık figürleri açılışta sönük.
+
+## Sinematik parçacık sahneleri (4 Aralık 2026, onaylı varsayılan)
+`particles: {"kind":"cinema","scene":...,"seed":n}` (three/cinema.js). Kurallar: üç katman (bulanık ön plan, net konu, arkada mekân), alçak kamera, tek ışık vurgusu, tek amaçlı hareket.
+- `dots` (rakam haberi, suç istatistiği dahil; insan figürü yok): `from`, `to`, `unit`, `units`; `to < from` fazla noktalar kırmızı düşer, artışta yeniden gelir. 700 üstünde her nokta birden çok vakadır (etiket otomatik).
+- `ride` (bisiklet / e-bisiklet / teslimat): `backdrop` "civic" ya da yok.
+- `tower` (kira, ofis, emlak): `level` 0–1, rekora yakınlık.
+- `platform` (metro, tren, aktarma): insanlar bekler, tren yok.
+- `street` (diğer konular): ışıklı tek kapı, geçen insanlar.
+- `hit` (0–1, isteğe bağlı, `dots` ve `ride`): dönüm anının sahne içindeki yeri.
+Olay anı, silah, yaralanma gösterilmez. Rol renkli polis / şüpheli / mağdur anlatımı gereken haberde eski `incident` türü kullanılır. Reşit olmayan karışmışsa `particles: null`.

@@ -8,6 +8,7 @@ body{margin:0;background:#060607}</style>
 <canvas id="out" width="1440" height="2560"></canvas>
 <script type="module">
 import * as THREE from 'three';
+import {makeCinema} from './cinema.js';
 const U=4/3,W=1080,H=1920,RW=1440,RH=2560;
 const RED='#F21D2F',AMB='#F5A623',WH='#F5F5F5',GREY='#AEB9CC';
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
@@ -205,7 +206,14 @@ function playClip(a,C,ph){
   att.needsUpdate=true;
 }
 const pcam=new THREE.PerspectiveCamera(60,W/H,.1,100);
+const buildCinema=makeCinema({col,rng,POSES,STATIC,W,H});
+function glowOut(){X.drawImage(gl.domElement,0,0,W,H);
+  sx.clearRect(0,0,360,640);sx.filter='blur(5px)';sx.drawImage(gl.domElement,0,0,360,640);sx.filter='none';
+  X.globalCompositeOperation='lighter';X.globalAlpha=.7;X.drawImage(small,0,0,W,H);X.globalAlpha=1;X.globalCompositeOperation='source-over';
+  const v=X.createRadialGradient(540,900,300,540,900,1250);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.65)');X.fillStyle=v;X.fillRect(0,0,W,H);}
 function drawParticles(k,u,t,dur){
+  if(STORY[k].particles.kind=='cinema'){const labels=PS[k].render(gl,u,t,dur);glowOut();
+    for(const l of labels)txt(l.s,540,l.y,F.b(22),'#C8D4E8',l.a,'center',3);return;}
   const P=PS[k],crowd=STORY[k].particles.kind=='crowd';P.m.uniforms.uForm.value=cl(.35+u/1.4);P.m.uniforms.uT.value=t;poseActors(P,u);
   const e=INOUT(u/dur),dir=STORY[k].particles.seed%2?-1:1;
   const a=dir*(.36-.72*e),r=9.4-2.8*e,h=3.6-1.5*e;
@@ -567,7 +575,7 @@ window.init=async()=>{
   await Promise.all(['64px IDisp','64px IB','64px IS','760 64px RobN'].map(f=>document.fonts.load(f)));
   for(const k of IDS){await loadMap(k);await loadAer(k);}
   await loadMap('city');
-  {const im=new Image();im.src='assets/intro_last.jpg';await im.decode().then(()=>INTRO_TAIL=im).catch(()=>console.warn('intro_last.jpg missing'));}for(const k of IDS){const p=STORY[k].particles;if(p)PS[k]=buildParticles(p.kind,p.seed,p);}
+  {const im=new Image();im.src='assets/intro_last.jpg';await im.decode().then(()=>INTRO_TAIL=im).catch(()=>console.warn('intro_last.jpg missing'));}for(const k of IDS){const p=STORY[k].particles;if(p)PS[k]=p.kind=='cinema'?buildCinema(p):buildParticles(p.kind,p.seed,p);}
   return {total:TOTAL,sc:SC.map(s=>[s.id,s.f0,s.n])};
 };
 window.READY=true;
