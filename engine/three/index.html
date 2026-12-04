@@ -113,14 +113,16 @@ void main(){float f=clamp((uForm-aRand*.45)/.55,0.,1.);f=1.-pow(1.-f,3.);vec3 p=
 p+=.008*vec3(sin(uT*2.1+aPhase),sin(uT*1.7+aPhase*2.),cos(uT*2.4+aPhase));
 vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=max(1.5,uSize*2560./(-mv.z));vC=aCol;vA=clamp((16.+mv.z)/9.,.15,1.)*(.35+.65*f);}`;
 const PFS=`varying vec3 vC;varying float vA;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(vC,smoothstep(.5,.12,d)*.55*vA);}`;
-function buildParticles(kind,seed){
+/* crime / incident stories: one figure per person, coloured by role and moved along keyframes */
+const ROLE={police:['#2F7BFF','POLICE'],suspect:['#F0213A','SUSPECT (ALLEGED)'],victim:['#F4F7FF','VICTIM'],bystander:['#6a7488',null]};
+function buildParticles(kind,seed,cfg){
   const R=rng(seed),pos=[],dir=[],rnd=[],cols=[],ph=[];
   const white=col('#cfdcf2'),blue=col('#6f9fe0'),red=col('#F0213A'),amber=col('#F5A623');
   const add=(x,y,z,c)=>{pos.push(x,y,z);const a=R()*6.283,b=R()*2-1,s=Math.sqrt(1-b*b);dir.push(s*Math.cos(a),b*.6,s*Math.sin(a));rnd.push(R());ph.push(R()*6.28);cols.push(c.r,c.g,c.b);};
   const sph=(cx,cy,cz,r,n,c)=>{for(let i=0;i<n;i++){const a=R()*6.283,b=R()*2-1,s=Math.sqrt(1-b*b);add(cx+r*s*Math.cos(a),cy+r*b,cz+r*s*Math.sin(a),c())}};
   const capsule=(p0,p1,r0,r1,n,c)=>{for(let i=0;i<n;i++){const u=R(),a=R()*6.283,r=r0+(r1-r0)*u;const k=1-.5*Math.pow(Math.abs(u-.5)*2,6);add(p0[0]+(p1[0]-p0[0])*u+r*k*Math.cos(a),p0[1]+(p1[1]-p0[1])*u,p0[2]+(p1[2]-p0[2])*u+r*k*Math.sin(a)*.7,c())}};
-  const figure=(x,z,sc,accent,tint,face)=>{const c=()=>R()<accent?tint:(R()<.6?white:blue);const y=v=>v*sc;
-    if(FIG){const male=R()<.5?1:0,P=FIG[male],h=(male?1.84:1.74)*sc/10000,yaw=face+(R()-.5)*1.1,cs=Math.cos(yaw),sn=Math.sin(yaw),mir=R()<.5?-1:1;
+  const figure=(x,z,sc,accent,tint,face,body,jit=1.1)=>{const c=()=>R()<accent?tint:(R()<.6?white:blue);const y=v=>v*sc;
+    if(FIG){const male=body?(body=='f'?0:1):(R()<.5?1:0),P=FIG[male],h=(male?1.84:1.74)*sc/10000,yaw=face+(R()-.5)*jit,cs=Math.cos(yaw),sn=Math.sin(yaw),mir=R()<.5?-1:1;
       for(let i=0;i<3400*3;i+=3){const px=P[i]*h*mir,pz=P[i+2]*h;add(x+px*cs+pz*sn,P[i+1]*h,z-px*sn+pz*cs,c())}return;}
     sph(x,y(1.72),z,.12*sc,420,c);capsule([x,y(.92),z],[x,y(1.52),z],.17*sc,.23*sc,1500,c);
     for(const s of [-1,1]){capsule([x+s*.09,0,z],[x+s*.1,y(.94),z],.065*sc,.095*sc,450,c);capsule([x+s*.34,y(.86),z],[x+s*.24,y(1.46),z],.045*sc,.06*sc,220,c);}};
@@ -128,32 +130,48 @@ function buildParticles(kind,seed){
   const wheel=(x,y,z,r)=>{for(let i=0;i<260;i++){const a=R()*6.283;add(x+r*Math.cos(a),y+r*Math.sin(a),z+(R()-.5)*.05,white)}};
   const bike=(x,z)=>{wheel(x-.55,.32,z,.32);wheel(x+.55,.32,z,.32);line([x-.55,.32,z],[x-.1,.72,z],130,amber);line([x-.1,.72,z],[x+.4,.72,z],130,amber);line([x+.4,.72,z],[x+.55,.32,z],130,amber);line([x-.1,.72,z],[x,.34,z],100,amber);line([x,.34,z],[x+.4,.72,z],130,amber);line([x+.4,.72,z],[x+.34,1.05,z],100,white);line([x-.18,.86,z],[x+.02,.86,z],60,white);
     for(let i=0;i<260;i++)add(x-.55+(R()-.5)*.34,.82+(R()-.5)*.3,z+(R()-.5)*.28,amber);};
-  if(kind=='crowd'){
+  const geo=()=>{const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('aDir',new THREE.Float32BufferAttribute(dir,3));
+    g.setAttribute('aRand',new THREE.Float32BufferAttribute(rnd,1));g.setAttribute('aCol',new THREE.Float32BufferAttribute(cols,3));g.setAttribute('aPhase',new THREE.Float32BufferAttribute(ph,1));
+    for(const a of [pos,dir,rnd,cols,ph])a.length=0;return g;};
+  const actors=[];
+  if(kind=='incident'){
+    for(const A of cfg.actors){const c=col(ROLE[A.role][0]);figure(0,0,1,1,c,0,A.body||'m',0);actors.push({g:geo(),path:A.path,face:(A.face||0)*Math.PI/180});}
+    for(const z of [-3.6,2.8])line([-5,.02,z],[5,.02,z],700,col('#6a7488'));
+  } else if(kind=='crowd'){
     for(let i=0;i<15;i++){const a=i/15*6.283+R()*.25,r=1.5+(i%3)*.75+R()*.2;figure(r*Math.cos(a),r*Math.sin(a),.9+R()*.18,i%5==0?.5:.1,red,Math.atan2(-Math.cos(a),-Math.sin(a)));}
     bike(-.7,.2);bike(.9,-.5);bike(.2,3.9);
     for(let k=0;k<6;k++){const x=-3.5+k*1.4;line([x,0,-5.2],[x,3.2,-5.2],220,blue);}
     line([-3.9,3.2,-5.2],[3.9,3.2,-5.2],600,blue);line([-3.9,3.2,-5.2],[0,4.3,-5.2],350,blue);line([0,4.3,-5.2],[3.9,3.2,-5.2],350,blue);
   } else {
-    for(let i=0;i<11;i++){figure(-3.2+i*.64+(R()-.5)*.3,.5+(R()-.5)*1.3,.9+R()*.18,i%4==1?.45:.06,amber,Math.PI);}
+    for(let i=0;i<11;i++){figure(-3.2+i*.64+(R()-.5)*.3,.5+(R()-.5)*1.3,.9+R()*.18,i%4==1?.45:.06,red,Math.PI);}
     const z=-2.2,x0=-3.4,x1=3.4,y0=.45,y1=2.7;for(const y of [y0,y1,1.55]){line([x0,y,z],[x1,y,z],900,amber)}
     for(let x=x0;x<=x1+.01;x+=1.133)line([x,y0,z],[x,y1,z],200,white);
     for(const x of [-2.3,2.2]){wheel(x,.42,z+.1,.42);wheel(x,.42,z+.1,.3)}
     for(const zz of [1.9,2.3])line([-5,0.02,zz],[5,0.02,zz],700,amber);
   }
-  for(let i=0;i<5000;i++)add((R()-.5)*16,R()*5.5,(R()-.5)*14,blue);
-  const g=new THREE.BufferGeometry();
-  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('aDir',new THREE.Float32BufferAttribute(dir,3));
-  g.setAttribute('aRand',new THREE.Float32BufferAttribute(rnd,1));g.setAttribute('aCol',new THREE.Float32BufferAttribute(cols,3));g.setAttribute('aPhase',new THREE.Float32BufferAttribute(ph,1));
+  const dust=kind=='incident'?col('#39435a'):blue;
+  for(let i=0;i<5000;i++)add((R()-.5)*16,R()*5.5,(R()-.5)*14,dust);
+  const g=geo();
   const m=new THREE.ShaderMaterial({uniforms:{uForm:{value:0},uT:{value:0},uSize:{value:.0135}},vertexShader:PVS,fragmentShader:PFS,transparent:true,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending});
   const sc=new THREE.Scene();sc.background=col('#060607');sc.add(new THREE.Points(g,m));
   const grid=new THREE.GridHelper(24,32,col('#26324a'),col('#18202f'));sc.add(grid);
-  return {sc,m};
+  for(const a of actors){a.o=new THREE.Points(a.g,m);a.o.frustumCulled=false;sc.add(a.o);}
+  return {sc,m,actors};
+}
+/* path: [[seconds after the particle stage starts, x, z], ...]; figures face the way they move */
+function poseActors(P,u){
+  for(const a of P.actors){const K=a.path;let x=K[0][1],z=K[0][2],yaw=a.face;
+    for(let i=1;i<K.length;i++){const [t0,x0,z0]=K[i-1],[t1,x1,z1]=K[i];if(u<=t0)break;
+      const e=INOUT((u-t0)/Math.max(.01,t1-t0));x=x0+(x1-x0)*e;z=z0+(z1-z0)*e;if(Math.hypot(x1-x0,z1-z0)>.05)yaw=Math.atan2(x1-x0,z1-z0);}
+    a.o.position.set(x,0,z);a.o.rotation.y=yaw;}
 }
 const pcam=new THREE.PerspectiveCamera(60,W/H,.1,100);
 function drawParticles(k,u,t,dur){
-  const P=PS[k],crowd=STORY[k].particles.kind=='crowd';P.m.uniforms.uForm.value=cl(.35+u/1.4);P.m.uniforms.uT.value=t;
+  const P=PS[k],crowd=STORY[k].particles.kind=='crowd';P.m.uniforms.uForm.value=cl(.35+u/1.4);P.m.uniforms.uT.value=t;poseActors(P,u);
   const e=INOUT(u/dur),a=(crowd?-.35:.3)+(crowd?.55:-.45)*e,r=9.2-1.6*e,h=3.4-.9*e;
-  pcam.position.set(r*Math.sin(a),h,r*Math.cos(a));pcam.lookAt(0,1.2,0);pcam.setViewOffset(W,H,0,170,W,H);pcam.updateProjectionMatrix();
+  pcam.position.set(r*Math.sin(a),h,r*Math.cos(a));pcam.lookAt(0,1.2,0);const inc=STORY[k].particles.kind=='incident';if(inc)pcam.position.multiplyScalar(1.1),pcam.lookAt(0,1.2,0); /* keep figures above the cards */
+  pcam.setViewOffset(W,H,0,inc?232:170,W,H);pcam.updateProjectionMatrix();
   gl.render(P.sc,pcam);
   X.drawImage(gl.domElement,0,0,W,H);
   sx.clearRect(0,0,360,640);sx.filter='blur(6px)';sx.drawImage(gl.domElement,0,0,360,640);sx.filter='none';
@@ -264,6 +282,11 @@ function photoOverlay(k,t,vw,cy){
 }
 
 /* ---------- story scene ---------- */
+function legend(p,a){
+  const used=Object.keys(ROLE).filter(r=>ROLE[r][1]&&p.actors.some(x=>x.role==r)),f=F.b(23);
+  const ws=used.map(r=>wid(ROLE[r][1],f,1.5)+34),total=ws.reduce((m,w)=>m+w,0)+36*(used.length-1);let x=540-total/2;
+  used.forEach((r,i)=>{X.globalAlpha=a;X.fillStyle=ROLE[r][0];X.beginPath();X.arc(x+10,572,10,0,7);X.fill();X.globalAlpha=1;txt(ROLE[r][1],x+30,580,f,WH,a,'left',1.5);x+=ws[i]+36;});
+}
 function story(s,t,g){
   const k=s.id,S0=STORY[k],L=S0.aerial,cy=S0.cy;const acc=pal(S0.accent);const tc=L.tcut;
   const stage = !!S0.particles && t>=tc;
@@ -306,7 +329,8 @@ function story(s,t,g){
     drawParticles(k,u,g,s.dur-tc);
     if(u<.4){X.globalCompositeOperation='lighter';X.globalAlpha=.35*(1-u/.4);X.drawImage(gl.domElement,3.4,0,W,H);X.drawImage(gl.domElement,-3.4,0,W,H);X.globalAlpha=1;X.globalCompositeOperation='source-over';X.fillStyle=`rgba(255,255,255,${.22*(1-u/.4)})`;X.fillRect(0,0,W,H);}
     grad(0,640,[[0,.92],[.6,.7],[1,0]]);grad(1250,1920,[[0,0],[.4,.7],[1,.9]]);
-    txt('PARTICLE ILLUSTRATION · NOT THE EVENT',64,1470,F.b(19),'#C8D4E8',1,'left',1);
+    const inc=S0.particles.kind=='incident';if(inc)legend(S0.particles,pr(u,.3,.4));
+    txt('PARTICLE ILLUSTRATION · NOT THE EVENT'+(inc?' · POSITIONS APPROXIMATE':''),64,1470,F.b(19),'#C8D4E8',1,'left',1);
   }
   if(photo){ const dv=tc<99?cl((t-(tc-.4))/.4):0; if(dv<.5) photoOverlay(k,t,vw,cy); }
   if(!photo&&!stage&&ie<=0){grad(0,600,[[0,.9],[.7,.5],[1,0]]);txt('MAP: NYC OPEN DATA',64,1470,F.b(18),'#9fb0cc',1,'left',1.5);
@@ -364,7 +388,7 @@ window.frame=(fi,fmt='image/jpeg')=>{
 window.init=async()=>{
   await Promise.all(['64px IDisp','64px IB','64px IS','760 64px RobN'].map(f=>document.fonts.load(f)));
   for(const k of IDS){await loadMap(k);await loadAer(k);}
-  await loadMap('city');for(const k of IDS){const p=STORY[k].particles;if(p)PS[k]=buildParticles(p.kind,p.seed);}
+  await loadMap('city');for(const k of IDS){const p=STORY[k].particles;if(p)PS[k]=buildParticles(p.kind,p.seed,p);}
   return {total:TOTAL,sc:SC.map(s=>[s.id,s.f0,s.n])};
 };
 window.READY=true;

@@ -36,3 +36,24 @@ Motoru indirirken `engine/episode.json` dosyasını da al ve proje köküne (~/t
 - `three/figures.bin`: kadın ve erkek manken nokta bulutu (4000'er nokta). `index.html` bunu yükler; dosya yoksa eski kapsül figürlere döner.
 - Motoru indirirken `three/figures.bin` de indirilmeli.
 - Yeniden üretmek için: `python3 scripts/figures.py kadin.glb erkek.glb` (GLB dosyaları depoda tutulmaz).
+
+## Suç / olay sahnesi (`kind: "incident"`)
+Renkler: mavi = polis, kırmızı = şüpheli, beyaz = mağdur, gri = çevredekiler. Lejant otomatik çizilir.
+Sahne haberin anlatımına göre `episode.json` içinde kurulur:
+
+```json
+"particles": {"kind": "incident", "seed": 3, "actors": [
+  {"role": "victim",  "body": "f", "face": 0, "path": [[0, 0.4, 0.8]]},
+  {"role": "suspect", "path": [[0, -2.2, -1.5], [1.2, -0.3, 0.4], [2.0, -0.3, 0.4], [3.2, 2.4, -2.0]]},
+  {"role": "police",  "path": [[0, -2.4, 2.0], [2.4, -2.4, 2.0], [4.0, 0.9, -0.2]]}
+]}
+```
+`path`: [parçacık sahnesi başladıktan sonraki saniye, x (-2.4..2.4), z (-3..2.5, büyük = kameraya yakın)].
+Süre kısa: sahne süresi = `frames/30 - aerial.tcut` saniye (genelde ~4 sn); daha geç zamanlar görünmez, gerekirse `tcut` küçültülür.
+`body`: "m" (varsayılan) veya "f"; yalnız kaynakta belirtildiyse "f". `face`: duran figürün yönü, derece (0 = kameraya).
+
+Kurallar:
+- Yalnız polisin veya yayın organının bildirdiği akış canlandırılır; bilinmeyen hareket uydurulmaz. Kartlar kaynağa atıflı.
+- "Suçlu" denmez: mahkûmiyet yoksa "şüpheli".
+- Silah, darbe/ateş anı, yaralanma, kan, kelepçe sahnelenmez; yüz ve tanınabilir ayrıntı yok.
+- Reşit olmayan biri karışmışsa figür kullanılmaz (particles: null).
