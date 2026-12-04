@@ -106,6 +106,8 @@ function drawAer(k,vw,cy,seed){
 
 /* ---------- particle layer ---------- */
 const PS={};
+/* mannequin point clouds (female, male), see scripts/figures.py; capsule figures are used if the file is missing */
+const FIG=await fetch('figures.bin').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(!b){console.warn('figures.bin missing: using capsule figures');return null;}const a=new Int16Array(b),n=a.length/2;return [a.subarray(0,n),a.subarray(n)];});
 const PVS=`attribute vec3 aDir;attribute float aRand;attribute vec3 aCol;attribute float aPhase;uniform float uForm,uT,uSize;varying vec3 vC;varying float vA;
 void main(){float f=clamp((uForm-aRand*.45)/.55,0.,1.);f=1.-pow(1.-f,3.);vec3 p=position+aDir*(1.-f)*2.4;
 p+=.008*vec3(sin(uT*2.1+aPhase),sin(uT*1.7+aPhase*2.),cos(uT*2.4+aPhase));
@@ -117,7 +119,9 @@ function buildParticles(kind,seed){
   const add=(x,y,z,c)=>{pos.push(x,y,z);const a=R()*6.283,b=R()*2-1,s=Math.sqrt(1-b*b);dir.push(s*Math.cos(a),b*.6,s*Math.sin(a));rnd.push(R());ph.push(R()*6.28);cols.push(c.r,c.g,c.b);};
   const sph=(cx,cy,cz,r,n,c)=>{for(let i=0;i<n;i++){const a=R()*6.283,b=R()*2-1,s=Math.sqrt(1-b*b);add(cx+r*s*Math.cos(a),cy+r*b,cz+r*s*Math.sin(a),c())}};
   const capsule=(p0,p1,r0,r1,n,c)=>{for(let i=0;i<n;i++){const u=R(),a=R()*6.283,r=r0+(r1-r0)*u;const k=1-.5*Math.pow(Math.abs(u-.5)*2,6);add(p0[0]+(p1[0]-p0[0])*u+r*k*Math.cos(a),p0[1]+(p1[1]-p0[1])*u,p0[2]+(p1[2]-p0[2])*u+r*k*Math.sin(a)*.7,c())}};
-  const figure=(x,z,sc,accent,tint)=>{const c=()=>R()<accent?tint:(R()<.6?white:blue);const y=v=>v*sc;
+  const figure=(x,z,sc,accent,tint,face)=>{const c=()=>R()<accent?tint:(R()<.6?white:blue);const y=v=>v*sc;
+    if(FIG){const male=R()<.5?1:0,P=FIG[male],h=(male?1.84:1.74)*sc/10000,yaw=face+(R()-.5)*1.1,cs=Math.cos(yaw),sn=Math.sin(yaw),mir=R()<.5?-1:1;
+      for(let i=0;i<3400*3;i+=3){const px=P[i]*h*mir,pz=P[i+2]*h;add(x+px*cs+pz*sn,P[i+1]*h,z-px*sn+pz*cs,c())}return;}
     sph(x,y(1.72),z,.12*sc,420,c);capsule([x,y(.92),z],[x,y(1.52),z],.17*sc,.23*sc,1500,c);
     for(const s of [-1,1]){capsule([x+s*.09,0,z],[x+s*.1,y(.94),z],.065*sc,.095*sc,450,c);capsule([x+s*.34,y(.86),z],[x+s*.24,y(1.46),z],.045*sc,.06*sc,220,c);}};
   const line=(a,b,n,c)=>{for(let i=0;i<n;i++){const u=R();add(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u,c)}};
@@ -125,12 +129,12 @@ function buildParticles(kind,seed){
   const bike=(x,z)=>{wheel(x-.55,.32,z,.32);wheel(x+.55,.32,z,.32);line([x-.55,.32,z],[x-.1,.72,z],130,amber);line([x-.1,.72,z],[x+.4,.72,z],130,amber);line([x+.4,.72,z],[x+.55,.32,z],130,amber);line([x-.1,.72,z],[x,.34,z],100,amber);line([x,.34,z],[x+.4,.72,z],130,amber);line([x+.4,.72,z],[x+.34,1.05,z],100,white);line([x-.18,.86,z],[x+.02,.86,z],60,white);
     for(let i=0;i<260;i++)add(x-.55+(R()-.5)*.34,.82+(R()-.5)*.3,z+(R()-.5)*.28,amber);};
   if(kind=='crowd'){
-    for(let i=0;i<15;i++){const a=i/15*6.283+R()*.25,r=1.5+(i%3)*.75+R()*.2;figure(r*Math.cos(a),r*Math.sin(a),.9+R()*.18,i%5==0?.5:.1,red);}
+    for(let i=0;i<15;i++){const a=i/15*6.283+R()*.25,r=1.5+(i%3)*.75+R()*.2;figure(r*Math.cos(a),r*Math.sin(a),.9+R()*.18,i%5==0?.5:.1,red,Math.atan2(-Math.cos(a),-Math.sin(a)));}
     bike(-.7,.2);bike(.9,-.5);bike(.2,3.9);
     for(let k=0;k<6;k++){const x=-3.5+k*1.4;line([x,0,-5.2],[x,3.2,-5.2],220,blue);}
     line([-3.9,3.2,-5.2],[3.9,3.2,-5.2],600,blue);line([-3.9,3.2,-5.2],[0,4.3,-5.2],350,blue);line([0,4.3,-5.2],[3.9,3.2,-5.2],350,blue);
   } else {
-    for(let i=0;i<11;i++){figure(-3.2+i*.64+(R()-.5)*.3,.5+(R()-.5)*1.3,.9+R()*.18,i%4==1?.45:.06,amber);}
+    for(let i=0;i<11;i++){figure(-3.2+i*.64+(R()-.5)*.3,.5+(R()-.5)*1.3,.9+R()*.18,i%4==1?.45:.06,amber,Math.PI);}
     const z=-2.2,x0=-3.4,x1=3.4,y0=.45,y1=2.7;for(const y of [y0,y1,1.55]){line([x0,y,z],[x1,y,z],900,amber)}
     for(let x=x0;x<=x1+.01;x+=1.133)line([x,y0,z],[x,y1,z],200,white);
     for(const x of [-2.3,2.2]){wheel(x,.42,z+.1,.42);wheel(x,.42,z+.1,.3)}

@@ -31,3 +31,8 @@ Motoru indirirken `engine/episode.json` dosyasını da al ve proje köküne (~/t
 
 ## Açık işler
 - Parçacık sahnesinde kartlardan figürlere bağlantı çizgisi yok.
+
+## Parçacık figürleri
+- `three/figures.bin`: kadın ve erkek manken nokta bulutu (4000'er nokta). `index.html` bunu yükler; dosya yoksa eski kapsül figürlere döner.
+- Motoru indirirken `three/figures.bin` de indirilmeli.
+- Yeniden üretmek için: `python3 scripts/figures.py kadin.glb erkek.glb` (GLB dosyaları depoda tutulmaz).
