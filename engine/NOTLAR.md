@@ -50,6 +50,8 @@ Sahne haberin anlatımına göre `episode.json` içinde kurulur:
 ```
 `path`: [parçacık sahnesi başladıktan sonraki saniye, x (-2.4..2.4), z (-3..2.5, büyük = kameraya yakın)].
 Süre kısa: sahne süresi = `frames/30 - aerial.tcut` saniye (genelde ~4 sn); daha geç zamanlar görünmez, gerekirse `tcut` küçültülür.
+Pozlar (`three/poses.bin`, erkek model): figür hızına göre kendiliğinden durur, yürür (2,3 m/sn'ye kadar) veya koşar. Sabit poz için `"pose": "sit"` veya `"pose": "bike"` (bisikletli yalnız bu pozla). `body: "f"` pozsuzsa hareketsiz kadın mankeni kullanılır (kayarak ilerler).
+Yere düşmüş/yatan figür eklenmez.
 `body`: "m" (varsayılan) veya "f"; yalnız kaynakta belirtildiyse "f". `face`: duran figürün yönü, derece (0 = kameraya).
 
 Kurallar:
@@ -57,3 +59,5 @@ Kurallar:
 - "Suçlu" denmez: mahkûmiyet yoksa "şüpheli".
 - Silah, darbe/ateş anı, yaralanma, kan, kelepçe sahnelenmez; yüz ve tanınabilir ayrıntı yok.
 - Reşit olmayan biri karışmışsa figür kullanılmaz (particles: null).
+
+Motoru indirirken `three/poses.bin` de indirilmeli. Yeniden üretmek için: `python3 scripts/poses.py duran.glb yuruyen.glb kosan.glb oturan.glb bisikletli.glb`.
