@@ -31,3 +31,45 @@ Motoru indirirken `engine/episode.json` dosyasını da al ve proje köküne (~/t
 
 ## Açık işler
 - Parçacık sahnesinde kartlardan figürlere bağlantı çizgisi yok.
+
+## Parçacık figürleri
+- `three/figures.bin`: kadın ve erkek manken nokta bulutu (4000'er nokta). `index.html` bunu yükler; dosya yoksa eski kapsül figürlere döner.
+- Motoru indirirken `three/figures.bin` de indirilmeli.
+- Yeniden üretmek için: `python3 scripts/figures.py kadin.glb erkek.glb` (GLB dosyaları depoda tutulmaz).
+
+## Suç / olay sahnesi (`kind: "incident"`)
+Renkler: mavi = polis, kırmızı = şüpheli, beyaz = mağdur, gri = çevredekiler. Lejant otomatik çizilir.
+Sahne haberin anlatımına göre `episode.json` içinde kurulur:
+
+```json
+"particles": {"kind": "incident", "seed": 3, "actors": [
+  {"role": "victim",  "body": "f", "face": 0, "path": [[0, 0.4, 0.8]]},
+  {"role": "suspect", "path": [[0, -2.2, -1.5], [1.2, -0.3, 0.4], [2.0, -0.3, 0.4], [3.2, 2.4, -2.0]]},
+  {"role": "police",  "path": [[0, -2.4, 2.0], [2.4, -2.4, 2.0], [4.0, 0.9, -0.2]]}
+]}
+```
+`path`: [parçacık sahnesi başladıktan sonraki saniye, x (-2.4..2.4), z (-3..2.5, büyük = kameraya yakın)].
+Süre kısa: sahne süresi = `frames/30 - aerial.tcut` saniye (genelde ~4 sn); daha geç zamanlar görünmez, gerekirse `tcut` küçültülür.
+Pozlar (`three/poses.bin`, erkek ve kadın modeli): figür hızına göre kendiliğinden durur, yürür (2,3 m/sn'ye kadar) veya koşar. Sabit poz için `"pose": "sit"` veya `"pose": "bike"` (bisikletli yalnız bu pozla).
+Hazır gruplar (`three/groups.bin`): kalkanlı polis hattı ve bariyer (`police_line`, mavi, ~6 m) ve pankartlı kalabalık (`protest`, ~3,5 m; pankartlar boş). Aynı `incident` türünde `actors` yanına ya da tek başına:
+`"groups": [{"model": "police_line", "x": 0, "z": -2.2, "face": 0, "scale": 0.7}, {"model": "protest", "x": 0, "z": 0.6, "scale": 0.8}]`
+Yalnız kaynakta bildirilen durumda kullan: çevik kuvvet/kalkan haberde yoksa `police_line` ekleme. Kalabalık, `actors` yoksa beyaz, varsa gri çizilir.
+Araçlar (`three/vehicles.bin`, kendi renkleriyle): `ambulance`, `car`, `ebike`, `fire_truck`, `police_car`, `taxi`. Sabit ya da `path` ile hareketli (ön tarafa doğru gider; tekerler dönmez):
+`"vehicles": [{"model": "police_car", "face": 70, "path": [[0, -3, -1.5], [2.5, -1, -1.5]]}, {"model": "taxi", "x": 1.5, "z": -2.5, "face": 90, "scale": 0.6}]`
+`face` 90 = yandan görünüm; `scale` varsayılan 0.7. Yalnız kaynakta geçen araç eklenir.
+Mekân parçaları (`three/props.bin`): `storefront` (bina cephesi, arka plana: `"z": -3.0`), `metro_entrance`, `turnstiles`:
+`"props": [{"model": "storefront", "z": -3.0, "face": 0}, {"model": "turnstiles", "x": 0, "z": -1.0}]`
+Bunlar genel mekân çizimidir, haberdeki gerçek bina veya istasyon değildir.
+Yere düşmüş/yatan figür eklenmez.
+`body`: "m" (varsayılan) veya "f"; yalnız kaynakta belirtildiyse "f". `face`: duran figürün yönü, derece (0 = kameraya).
+
+Kurallar:
+- Yalnız polisin veya yayın organının bildirdiği akış canlandırılır; bilinmeyen hareket uydurulmaz. Kartlar kaynağa atıflı.
+- "Suçlu" denmez: mahkûmiyet yoksa "şüpheli".
+- Silah, darbe/ateş anı, yaralanma, kan, kelepçe sahnelenmez; yüz ve tanınabilir ayrıntı yok.
+- Reşit olmayan biri karışmışsa figür kullanılmaz (particles: null).
+
+Motoru indirirken `three/poses.bin` de indirilmeli. Yeniden üretmek için `scripts/poses.py` başındaki kullanıma bak (5 erkek + 5 kadın GLB).
+`three/groups.bin` de indirilmeli; yeniden üretmek için `scripts/groups.py`.
+`three/vehicles.bin` de indirilmeli; yeniden üretmek için `scripts/vehicles.py`.
+`three/props.bin` de indirilmeli; yeniden üretmek için `scripts/props.py`.
