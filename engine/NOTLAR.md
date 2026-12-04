@@ -7,16 +7,19 @@
 4. three/ içinde `npm ci`; fonts/ içine InterDisplay-ExtraBold.otf, Inter-Bold.otf, Inter-SemiBold.otf, Roboto.ttf; `ln -s ../assets assets`
 5. Seslendirme -> vo/vo.mp3. Ses dosyaları -> ~/tony_dl_audio (runelook65-bit/tony-assets, audio/)
 6. `python3 scripts/intro.py`
-7. three/: `node drv.js still <kare...>` ile kontrol; sonra iki parça: `node drv.js range 125 987 ../out/partA.mp4` ve `range 987 1849 ../out/partB.mp4`
+7. three/: `node drv.js still <kare...>` ile kontrol; sonra iki parça: `node drv.js range 125 987 ../out/partA.mp4` ve `range 987 1849 ../out/partB.mp4` (son sayı = init çıktısındaki total; gün değişince güncelle)
 8. `python3 scripts/mix.py`, `python3 scripts/srt.py`
 9. intro'yu 1440x2560'a büyüt (lanczos), concat -c copy, sesi ekle, 1080x1920'ye kodla (3400k, aac 160k).
 
-## Her gün değişenler (hepsi koda gömülü)
-- intro.py: tarih, gündem satırı
-- prep.py: haber konumları ve karo genişlikleri
-- index.html: SC (sahne süreleri), LL, HEAD, KICK, CARDS, CAP (kelime zamanları), hava durumu
-- mix.py: kare başlangıçları, ses kesim noktaları, efekt zamanları
-- srt.py: SEG ve süre
+## Her gün değişenler: yalnız `episode.json`
+Motoru indirirken `engine/episode.json` dosyasını da al ve proje köküne (~/tony/episode.json) koy.
+- date, intro (kare sayısı, tarih satırı, gündem, soru), voice (introAt, end)
+- scenes: sahne kare sayıları ve sesteki başlangıç saniyeleri (voStart)
+- stories: manşet, konum, hava fotoğrafı karoları, etiket (borough / ring / line), parçacık, kartlar (number / lines / rotate)
+- weather, sound (döngüler, riser, thud, tık zamanları), captions (kelime zamanları; '|' yeni grup)
+- Sahne kimlikleri sabit: s1-s4 haber, s5 hava, s6 ilçeler, s7 kapanış.
+- Parçacık sahnesi istenmeyen haberde particles: null.
+- intro.py'de "MORNING EDITION", index.html'de kapanış kartı ve ilçe sorusu sabit metindir.
 
 ## Dersler (4 Aralık 2026)
 - netflix-documentary, deep-thud ve slow-clock başta sessiz: kırpmadan kullanma (mix.py `trim`).
@@ -27,5 +30,4 @@
 - Yazılım WebGL: iki paralel parça yaklaşık 6-8 dakika sürdü.
 
 ## Açık işler
-- Günlük veriler koddan ayrı bir episode.json dosyasına taşınmalı.
 - Parçacık sahnesinde kartlardan figürlere bağlantı çizgisi yok.

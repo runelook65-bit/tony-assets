@@ -2,9 +2,11 @@ import sys,os
 from PIL import ImageDraw
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from tony_holo import *
-S=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); N=125; D=N/30
-base=intro_scene(S+'/assets/geo/land.geojson',S+'/assets/geo/countries.geojson','FRIDAY · DECEMBER 4, 2026',dur=D)
-AG='SAFETY · E-BIKES · OFFICES · SUBWAY · WEATHER'
+S=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+import json
+I=json.load(open(S+'/episode.json',encoding='utf-8'))['intro']; N=I['frames']; D=N/30
+base=intro_scene(S+'/assets/geo/land.geojson',S+'/assets/geo/countries.geojson',I['dateLine'],dur=D)
+AG=I['agenda']
 def tracked(img,cx,cy,s,f,sp,a,fill=WHITE):
     if a<=0.01: return
     w=sum(f.getlength(c) for c in s)+sp*(len(s)-1); x=cx-w/2

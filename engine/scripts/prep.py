@@ -3,10 +3,9 @@ from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageFilter
 R=6378137
 def merc(lo,la): return (R*math.radians(lo), R*math.log(math.tan(math.pi/4+math.radians(la)/2)))
-LOC={'s1':(-73.9238,40.8264,[(7000,),(2200,),(900,)]),
-     's2':(-74.00593,40.71274,[(7000,),(2200,),(900,)]),
-     's3':(-74.0119,40.7108,[(7000,),(2200,),(900,)]),
-     's4':(-73.9300,40.8545,[(16000,),(8600,),(5400,)])}
+E=json.load(open('episode.json',encoding='utf-8'))
+ST=E['stories']
+LOC={k:(v['lon'],v['lat'],[(w,) for w in v['aerial']['widths']]) for k,v in ST.items()}
 def fetch(a):
     k,lo,la,w=a
     x,y=merc(lo,la); hw=w/math.cos(math.radians(la))/2; hh=hw*16/9
@@ -51,8 +50,10 @@ def build(k,lo,la,boxm):
                 for a,b in zip(pts,pts[1:]): S['major' if maj else 'minor']+= [round(a[0]),round(a[1]),round(b[0]),round(b[1])]
     json.dump({'boro':B,'streets':S},open(f'assets/geo/{k}.json','w'),separators=(',',':'))
     print(k,len(B),len(S['major'])//4,len(S['minor'])//4)
-for k,v in LOC.items(): build(k,v[0],v[1],7000 if k=='s4' else 4500)
+for k,v in LOC.items(): build(k,v[0],v[1],ST[k]['mapBox'])
 build('city',-73.96,40.70,0)
 def rel(k,lo,la):
     L=LOC[k]; ox,oy=merc(L[0],L[1]); x,y=merc(lo,la); c=math.cos(math.radians(L[1])); return [round((x-ox)*c),round((y-oy)*c)]
-print('A168',rel('s4',-73.939561,40.840719),'A207',rel('s4',-73.919899,40.868072))
+# çizgi uçları: east/north değerlerini bu çıktıdan episode.json'a yaz
+for k,v in ST.items():
+    for e in v['overlay'].get('ends',[]): print(k,e['label'],rel(k,e['lon'],e['lat']))
