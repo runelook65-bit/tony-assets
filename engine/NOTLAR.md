@@ -29,6 +29,16 @@ Motoru indirirken `engine/episode.json` dosyasını da al ve proje köküne (~/t
 - İlçe geneli suç verisinde bina üzerine halka koyma.
 - Yazılım WebGL: iki paralel parça yaklaşık 6-8 dakika sürdü.
 
+## Yeni video yapısı: kesintisiz harita yolculuğu (4 Aralık 2026, Cicero onayladı)
+Akış: globe arcs açılış -> her haber (gri NYC haritası -> haberin ilçesi renklenir -> kamera yaklaşır -> hedefte pin yanar -> pinin üstünde hava fotoğrafı kartı -> kart tam ekran -> daire -> daireye zoom -> parçacık sahnesi -> fotoğraf karta, kart pine, gri haritaya geri) -> hava durumu -> ilçeler tek tek kendi renginde yanar ve yanık kalır -> TONY.
+- Kod: `index.html` içinde `journey()`. `episode.json`'a `"flow": "classic"` yazılırsa eski sahne düzeni çalışır.
+- `aerial.open/full/ring/tcut` yeni akışta kullanılmaz; `aerial.widths` (karolar) ve `cy` kullanılır. Zamanlar sahne süresinden hesaplanır (9,8 sn'den kısa sahnede orantılı hızlanır). Haber sahnesi en az 8 sn olsun.
+- Parçacık sahnesi süresi: `(sahne sn - 1.7q) - 4.8q`, q=min(1, sahne/9.8); hat (`line`) haberinde `(sahne - 1.7q) - 0.6*sahne`. Figür yolu zamanları bunun içinde kalmalı.
+- Seslendirmede ilçe adı haberin başında geçerse ilçe o anda renklenir. s6 metni beş ilçeyi saymalı (Manhattan, Brooklyn, Queens, the Bronx, Staten Island); altyazı kelime zamanlarından her ilçe adı söylendiğinde yanar. s6 `frames` sese göre uzatılır (yaklaşık 150).
+- `overlay.type`: `ring` (daire), `borough` (ilçe geneli veri: daire yok, "NOT A CRIME SCENE"), `line` (iki istasyon arası hat).
+- Her haberde parçacık sahnesi olabilir. İlgili olay yoksa yalnız gri yoldan geçenler (`incident` + `bystander`) ve gerekirse `storefront`. Reşit olmayan karışmışsa `particles: null`.
+- Ses efekti zamanları `mix.py` içinde yeni akıştan hesaplanır; `sound.extraThuds` yalnız classic akışta kullanılır.
+
 ## Açık işler
 - Parçacık sahnesinde kartlardan figürlere bağlantı çizgisi yok.
 

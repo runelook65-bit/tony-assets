@@ -49,9 +49,29 @@ last=E['scenes'][-1]['id']
 for k in T:
     if k!=last: add(S,thud,T[k],.30,.005,.5)
 add(S,thud,T[last],.55,.005,.6)
-for k,o in SX['extraThuds']: add(S,thud,T[k]+o,.16,.005,.5)
+journey=E.get('flow')!='classic'
+if not journey:
+    for k,o in SX['extraThuds']: add(S,thud,T[k]+o,.16,.005,.5)
 clk=load(A+'clicking.mp3'); nz=np.argmax(np.abs(clk).max(1)>0.02); clk=peak(clk[nz:],1.0)
 for k,o in SX['clicks']: add(S,clk[:int(1.1*SR)],T[k]+o,.2,.005,.15)
+if journey:   # same timeline as journey() in three/index.html
+    for c in E['scenes']:
+        st=E['stories'].get(c['id'])
+        if not st: continue
+        D_=c['frames']/30; q=min(1,D_/9.8); t0=T[c['id']]
+        add(S,clk[:int(.35*SR)],t0+1.75*q-.1,.18,.005,.08)                 # pin drops
+        add(S,clk[:int(.35*SR)],t0+1.95*q,.14,.005,.08)                    # photo card opens
+        add(S,thud,t0+3.05*q,.10,.005,.5)                                  # card fills the screen
+        if st.get('particles'):
+            tc=D_*.6 if st['overlay']['type']=='line' else 4.8*q
+            add(S,thud,t0+tc,.18,.005,.5)                                  # particle scene opens
+        add(S,thud,t0+D_-1.7*q,.10,.005,.5)                                # zoom back out
+    BN=['manhattan','brooklyn','queens','bronx','staten']
+    s6=next(c for c in E['scenes'] if c['id']=='s6')
+    for i,n in enumerate(BN):                                              # one click per borough
+        said=next((e for e in E['captions']['s6'] if e!='|' and re.sub('[^A-Za-z]','',e[1]).lower()==n),None)
+        o=max(0,said[0]-s6['voStart']+.1) if said else .2+i*.55
+        add(S,clk[:int(.3*SR)],T['s6']+o,.18,.005,.08)
 for c in E['weather']['chips']: add(S,clk[:int(.35*SR)],T['s5']+c['at'],.22,.005,.08)
 S*=(1-.45*voice)[:,None]
 mix=V+M+S

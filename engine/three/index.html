@@ -148,7 +148,8 @@ function buildParticles(kind,seed,cfg){
     for(const a of [pos,dir,rnd,cols,ph])a.length=0;return g;};
   const actors=[];
   if(kind=='incident'){
-    for(const A of cfg.actors||[]){const c=col(ROLE[A.role][0]),pre=A.body=='f'?'f_':'',anim=!!POSES;
+    const calm=(cfg.actors||[]).every(x=>x.role=='bystander');
+    for(const A of cfg.actors||[]){const c=col(calm?'#d3def2':ROLE[A.role][0]),pre=A.body=='f'?'f_':'',anim=!!POSES;
       if(anim){const n=(POSES[pre+A.pose]||POSES[pre+'walk']).points;for(let i=0;i<n;i++)add(0,0,0,c);}else figure(0,0,1,1,c,0,A.body||'m',0);
       actors.push({g:geo(),path:A.path,pose:A.pose,pre,anim,face:(A.face||0)*Math.PI/180});}
     for(const G of cfg.groups||[]){const C=GROUPS3&&GROUPS3[G.model];if(!C){console.warn('group not available: '+G.model);continue;}
@@ -177,7 +178,7 @@ function buildParticles(kind,seed,cfg){
   const sc=new THREE.Scene();sc.background=col('#060607');sc.add(new THREE.Points(g,m));
   const grid=new THREE.GridHelper(24,32,col('#26324a'),col('#18202f'));sc.add(grid);
   /* vehicles: sparse points over large surfaces, so draw them bigger and brighter without shifting their hue */
-  const mv=m.clone();mv.uniforms={uForm:m.uniforms.uForm,uT:m.uniforms.uT,uSize:{value:.019},uGain:{value:1.4}};
+  const mv=m.clone();mv.uniforms={uForm:m.uniforms.uForm,uT:m.uniforms.uT,uSize:{value:.019},uGain:{value:kind=='incident'&&(cfg.actors||[]).every(x=>x.role=='bystander')?2.3:1.4}};
   for(const a of actors){a.o=new THREE.Points(a.g,a.vehicle?mv:m);a.o.frustumCulled=false;sc.add(a.o);}
   return {sc,m,actors};
 }
@@ -313,7 +314,7 @@ function photoOverlay(k,t,vw,cy){
     ringLabel(300,cy-60,O.line1,O.line2,pr(t,L.full+.3,.5),AMB);
   }
   scaleBar(vw);
-  txt('AERIAL PHOTO · NOT LIVE',64,1385,F.b(21),WH,1,'left',2);
+  txt(O.type=='borough'?'AERIAL PHOTO · NOT A CRIME SCENE':'AERIAL PHOTO · NOT LIVE',64,1385,F.b(21),WH,1,'left',2);
   txt('AERIAL IMAGERY: NYS ITS GEOSPATIAL SERVICES · NOT LIVE · NOT THE EVENT',64,1470,F.b(18),'#C8D4E8',1,'left',.5);
 }
 
@@ -378,6 +379,110 @@ function story(s,t,g){
 }
 const tmp=document.createElement('canvas');tmp.width=RW;tmp.height=RH;const tx=tmp.getContext('2d');tx.scale(U,U);
 
+/* ---------- journey flow: city map -> pan -> photo -> particles -> back out (stories with "journey": true) ---------- */
+const BCOL={'Manhattan':'#d92b45','Brooklyn':'#2f6fe0','Queens':'#8a4fd6','Bronx':'#e08a1e','Staten Island':'#1f9e6b'};
+/* grey city; only the story's borough opens in colour (when its name is spoken, if it is) */
+function paintAll(map,focus,fa){for(const [n,arr] of Object.entries(map.boro)){const on=n===focus?fa:0;for(const o of arr){o.m.color.copy(col('#232a36')).lerp(col(BCOL[n]||'#33405a'),.85*on);o.lm.color.copy(col('#7f8da6')).lerp(col('#f2f6ff'),on);}}}
+const OVER=58000;
+function pin(x,y,a,t,acc){
+  if(a<=0)return;X.save();X.globalAlpha=a;
+  for(const j of [0,.5]){const u=(t*.85+j)%1;X.strokeStyle='rgba(255,255,255,'+(.85*(1-u))+')';X.lineWidth=5;X.beginPath();X.ellipse(x,y,20+u*95,(20+u*95)*.45,0,0,7);X.stroke();}
+  const hy=y-62-(1-a)*140;X.shadowColor='#ffffff';X.shadowBlur=34;X.fillStyle='#ffffff';
+  X.beginPath();X.moveTo(x,hy+62);X.bezierCurveTo(x-10,hy+40,x-34,hy+22,x-34,hy);X.arc(x,hy,34,Math.PI,0);X.bezierCurveTo(x+34,hy+22,x+10,hy+40,x,hy+62);X.fill();
+  X.shadowBlur=0;X.fillStyle=acc;X.beginPath();X.arc(x,hy,15,0,7);X.fill();X.restore();
+}
+function journey(s,t,g){
+  const k=s.id,S0=STORY[k],acc=pal(S0.accent),D=s.dur,O=S0.overlay;
+  /* short stories run the same moves slightly faster; line (transit) stories keep a wider view and hold the photo longer */
+  const q=Math.min(1,D/9.8),line=O.type=='line',K=line?2.7:1;
+  const ARR=1.75*q,POP=1.95*q,EXP=3.05*q,FULL=3.6*q,BACK=D-1.7*q,AIM=line?D*.55:4.05*q,TC=S0.particles?(line?D*.6:4.8*q):BACK,RING_M=230,NEARMAP=11000,PINY=1040;
+  const END=S0.particles?(O.type=='borough'?1200:line?2600*K/2.7*1.6:430):(O.type=='borough'?1300:line?5600:1100);
+  const CARD={x:150,y:505,w:780,h:420};
+  const lg=(a,b,u)=>Math.exp(Math.log(a)+(Math.log(b)-Math.log(a))*cl(u));
+  const mix=(a,b,u)=>a+(b-a)*u;
+  const said=(CAP[k]||[]).find(e=>e!=='|'&&e[1].replace(/[^A-Za-z]/g,'').toLowerCase()===S0.borough.split(' ')[0].toLowerCase());
+  const NAME=said?cl(said[0]-s.seg+.1,.25,1.3):.7;
+  const stage=!!S0.particles&&t>=TC&&t<BACK;
+  const u=cl((t-BACK)/(D-BACK-.1));
+  let focus=cl((t-NAME)/.45),mvw,o,e,avw;
+  if(t<BACK){
+    mvw=t<ARR?lg(OVER,NEARMAP,INOUT((t-.35)/(ARR-.35))):lg(NEARMAP,9600,(t-ARR)/(FULL-ARR));
+    o=OUTX((t-POP)/.45);e=INOUT((t-EXP)/(FULL-EXP));
+    if(t<EXP) avw=lg(3300*K,2700*K,(t-POP)/(EXP-POP));
+    else if(t<AIM) avw=lg(2700*K,2050*K,(t-EXP)/(AIM-EXP));
+    else avw=lg(2050*K,END,INOUT((t-AIM)/((S0.particles?TC:BACK)-AIM)));
+  } else {                          /* back: photo -> card -> pin -> grey city */
+    mvw=lg(9600,OVER,INOUT((u-.45)/.55));
+    e=1-INOUT((u-.14)/.24);o=1-INOUT((u-.36)/.18);
+    avw=lg(END,2700*K,INOUT(u/.3));
+    focus=1-cl((u-.65)/.3);
+  }
+  const w=cl((OVER-mvw)/(OVER-NEARMAP));
+  const pinY=mix(930,PINY,w),pinA=t<BACK?pr(t,ARR-.25,.35):1-cl((u-.5)/.2);
+  /* current window of the photo card */
+  const rect={x:mix(540,CARD.x,o),y:mix(pinY-62,CARD.y,o),w:CARD.w*o,h:CARD.h*o};
+  const R={x:mix(rect.x,0,e),y:mix(rect.y,0,e),w:mix(rect.w,W,e),h:mix(rect.h,H,e)};
+  const geo=()=>{
+    if(e<1){
+      if(mvw>16000){paintAll(MAPS.city,S0.borough,focus);const tg=cityRel(S0.lon,S0.lat);setCam(mvw,tg[0]*w,tg[1]*w,pinY,.3*(1-w));gl.render(MAPS.city.sc,cam);}
+      else{const M=MAPS[k];paintAll(M,S0.borough,focus);const f=cl((16000-mvw)/8000);M.st.minor.opacity=.5*f;M.st.major.opacity=.9*f;setCam(mvw,0,0,pinY,0);gl.render(M.sc,cam);}
+      bloomScan(g);
+      grad(0,760,[[0,.9],[.6,.55],[1,0]]);grad(1250,1920,[[0,0],[.35,.62],[1,.85]]);
+      if(focus>0&&o<=0&&t<BACK)txt(S0.borough.toUpperCase(),540,pinY-60,F.b(40),WH,focus*(1-cl((t-ARR+.45)/.25)),'center',12);
+      pin(540,pinY,pinA*(1-e),t,acc);
+    }
+    if(o>0){
+      const cyA=mix(rect.y+rect.h/2,S0.cy,e),rad=26*(1-e);
+      drawAer(k,avw,cyA,Math.floor(g*30)%97);
+      X.save();
+      if(e<1){X.shadowColor='rgba(0,0,0,.75)';X.shadowBlur=60;X.fillStyle='#0b0e14';X.beginPath();X.roundRect(R.x,R.y,R.w,R.h,rad);X.fill();X.shadowBlur=0;
+        X.beginPath();X.roundRect(R.x,R.y,R.w,R.h,rad);X.clip();}
+      X.drawImage(gl.domElement,0,0,W,H);X.restore();
+      if(e<1){
+        X.globalAlpha=1-e;X.strokeStyle='rgba(255,255,255,.95)';X.lineWidth=5;X.beginPath();X.roundRect(R.x,R.y,R.w,R.h,rad);X.stroke();
+        /* pointer from the card down to the pin */
+        if(e<.02&&o>.6){X.fillStyle='#ffffff';X.beginPath();X.moveTo(514,R.y+R.h);X.lineTo(566,R.y+R.h);X.lineTo(540,R.y+R.h+24);X.fill();}
+        const ft=cl((o-.7)/.3)*(1-cl(e*4));
+        if(ft>0){X.fillStyle='rgba(6,9,15,.86)';X.fillRect(R.x+3,R.y+R.h-92,R.w-6,89);X.fillStyle=acc;X.fillRect(R.x+3,R.y+R.h-92,8,89);
+          txt(O.label||O.line1,R.x+34,R.y+R.h-52,F.b(30),WH,ft,'left',1);txt('AERIAL PHOTO · NOT LIVE',R.x+34,R.y+R.h-18,F.b(20),GREY,ft,'left',2);}
+        X.globalAlpha=1;
+      }
+      if(e>0){X.globalAlpha=e;grad(0,760,[[0,.9],[.6,.72],[1,0]]);grad(1250,1920,[[0,0],[.35,.62],[1,.85]]);X.globalAlpha=1;}
+    }
+    /* ring fixed to the ground, so zooming flies into it */
+    const d=t<BACK?OUTX((t-FULL)/.45):0;
+    if(d>0&&O.type=='borough')ringLabel(540,S0.cy+120,O.line1,O.line2,d*(1-cl((t-AIM)/.3)),acc);
+    if(d>0&&line){          /* straight line between the two reported stations */
+      const P=O.ends.map(E0=>[540+E0.east*W/avw,S0.cy-E0.north*W/avw]),[A,B]=P;
+      X.strokeStyle=acc;X.lineWidth=8;X.setLineDash([20,16]);X.beginPath();X.moveTo(A[0],A[1]);X.lineTo(A[0]+(B[0]-A[0])*d,A[1]+(B[1]-A[1])*d);X.stroke();X.setLineDash([]);
+      P.forEach((pt,i)=>{X.strokeStyle=WH;X.lineWidth=5;X.beginPath();X.arc(pt[0],pt[1],18,0,7);X.stroke();X.fillStyle=acc;X.beginPath();X.arc(pt[0],pt[1],9,0,7);X.fill();
+        const lw=wid(O.ends[i].label,F.b(28),1)+26,lx=i?pt[0]-lw-30:pt[0]+30;X.fillStyle='rgba(6,9,15,.88)';X.fillRect(lx,pt[1]-26,lw,50);txt(O.ends[i].label,lx+13,pt[1]+10,F.b(28),WH,1,'left',1);});
+    }
+    if(d>0&&O.type=='ring'){
+      const r=RING_M*W/avw;X.strokeStyle=acc;X.lineWidth=7;X.beginPath();X.arc(540,S0.cy,r,-Math.PI/2,-Math.PI/2+6.283*d);X.stroke();
+      X.globalAlpha=.1*d;X.fillStyle=acc;X.beginPath();X.arc(540,S0.cy,r,0,7);X.fill();X.globalAlpha=1;
+      const la=d*(1-cl((t-AIM)/.3));if(la>0)ringLabel(540,S0.cy+r+26,O.label,'AREA · APPROXIMATE',la,acc);
+    }
+    txt(e>.5?(line?'STRAIGHT LINE · APPROXIMATE · AERIAL: NYS ITS · NOT LIVE':'AERIAL IMAGERY: NYS ITS GEOSPATIAL SERVICES · NOT LIVE · NOT THE EVENT'):'MAP: NYC OPEN DATA'+(o>0?' · AERIAL: NYS ITS':''),64,1470,F.b(19),'#C8D4E8',1,'left',1);
+  };
+  if(!stage) geo();
+  else {
+    const v=t-TC,open=INOUT(v/.45),r=(O.type=='ring'?RING_M*W/avw:40)+1500*open;
+    if(open<1) geo();
+    X.save();X.beginPath();X.arc(540,S0.cy,r,0,7);X.clip();X.fillStyle='#060607';X.fillRect(0,0,W,H);
+    drawParticles(k,v,g,BACK-TC);X.restore();
+    if(open<1){X.strokeStyle=acc;X.lineWidth=7;X.beginPath();X.arc(540,S0.cy,r,0,7);X.stroke();}
+    grad(0,640,[[0,.92],[.6,.7],[1,0]]);grad(1250,1920,[[0,0],[.4,.7],[1,.9]]);
+    if(S0.particles.kind=='incident')legend(S0.particles,pr(v,.3,.4));
+    if(open>=1)txt('PARTICLE ILLUSTRATION · NOT THE EVENT',64,1470,F.b(19),'#C8D4E8',1,'left',1);
+  }
+  if(S0.particles){const fl=Math.max(0,1-Math.abs(t-BACK)/.22);if(fl>0){X.fillStyle=`rgba(210,228,255,${.38*fl})`;X.fillRect(0,0,W,H);}}
+  logo();chip(stage?'ILLUSTRATION · NOT THE EVENT':(e>=.6?'NOT THE EVENT':S0.kicker.split(' ·')[0]));
+  headline(k,t);
+  {const live=S0.cards.filter(c=>t>=c.at);const c=live[live.length-1];if(c)drawCard({...c,y:1112},t,acc);}
+  caption(k,t,1332,true,acc==AMB?AMB:RED);
+}
+
 /* ---------- weather, boroughs, end ---------- */
 function rain(g,a){const R=rng(11);X.strokeStyle=`rgba(150,190,255,${.35*a})`;X.lineWidth=2.5;X.beginPath();for(let i=0;i<220;i++){const x=R()*1300-100,sp=900+R()*600,y=(R()*2200+g*sp)%2200-150;X.moveTo(x,y);X.lineTo(x-14,y+46);}X.stroke();}
 function weather(s,t,g){
@@ -392,19 +497,23 @@ function weather(s,t,g){
 }
 const BO=[['Manhattan',-73.97,40.775],['Brooklyn',-73.95,40.645],['Queens',-73.815,40.715],['Bronx',-73.865,40.85],['Staten Island',-74.15,40.58]];
 function cityRel(lo,la){const R=6378137,m=(lo,la)=>[R*lo*Math.PI/180,R*Math.log(Math.tan(Math.PI/4+la*Math.PI/360))];const o=m(-73.96,40.70),p=m(lo,la),c=Math.cos(40.70*Math.PI/180);return [(p[0]-o[0])*c/100,(p[1]-o[1])*c/100];}
+function paintCity(levels){for(const [n,arr] of Object.entries(MAPS.city.boro)){const k=levels[n]||0;for(const o of arr){o.m.color.copy(col('#232a36')).lerp(col(BCOL[n]||'#33405a'),.85*k);o.lm.color.copy(col('#7f8da6')).lerp(col('#f2f6ff'),k);}}}
+const STEP=.55;
 function boroughs(s,t,g){
-  const i=Math.min(4,Math.floor(Math.max(0,t-.15)/.45));
-  paintBoro(MAPS.city,BO[i][0],1,'#8a2434');setCam(58000-3000*t,0,0,900,.25);gl.render(MAPS.city.sc,cam);bloomScan(g);
+  const lv={};BO.forEach(([n],i)=>{const word=n.split(' ')[0].toLowerCase();
+    const said=(CAP.s6||[]).find(e=>e!=='|'&&e[1].replace(/[^A-Za-z]/g,'').toLowerCase()===word);
+    lv[n]=pr(t,said?Math.max(0,said[0]-s.seg+.1):.2+i*STEP,.3);});
+  paintCity(lv);setCam(58000-1500*t,0,0,900,.25);gl.render(MAPS.city.sc,cam);bloomScan(g);
   grad(0,560,[[0,.9],[1,0]]);logo();chip('YOUR TURN');
   const a=pr(t,.05,.4);txt('WHICH BOROUGH?',540,400+(1-a)*30,F.disp(96),WH,a,'center',-1);
-  for(let j=0;j<=i;j++){const [n,lo,la]=BO[j];const v=new THREE.Vector3(...cityRel(lo,la),0).project(cam);const x=cl((v.x+1)/2*W,150,900),y=(1-v.y)/2*H;const on=j==i;const w=wid(n.toUpperCase(),F.b(26),2)+28;
-    X.fillStyle=on?RED:'rgba(8,11,18,.85)';X.beginPath();X.roundRect(x-w/2,y-24,w,48,8);X.fill();txt(n.toUpperCase(),x,y+10,F.b(26),WH,1,'center',2);}
+  BO.forEach(([n,lo,la])=>{if(lv[n]<=0)return;const v=new THREE.Vector3(...cityRel(lo,la),0).project(cam);const x=cl((v.x+1)/2*W,150,900),y=(1-v.y)/2*H,w=wid(n.toUpperCase(),F.b(28),2)+30;
+    X.globalAlpha=lv[n];X.fillStyle='rgba(8,11,18,.88)';X.beginPath();X.roundRect(x-w/2,y-26,w,52,9);X.fill();X.fillStyle=BCOL[n];X.fillRect(x-w/2+8,y+16,w-16,6);X.globalAlpha=1;txt(n.toUpperCase(),x,y+8,F.b(28),WH,lv[n],'center',2);});
   txt('MAP: NYC OPEN DATA',64,1470,F.b(18),'#9fb0cc',1,'left',1.5);
   caption('s6',t,1385,false,RED);
 }
 function endcard(s,t,g){
-  paintBoro(MAPS.city,null,0);setCam(70000+5000*t,0,0,1000,.35);gl.render(MAPS.city.sc,cam);bloomScan(g);
-  X.fillStyle='rgba(5,5,7,.72)';X.fillRect(0,0,W,H);
+  const lv={};BO.forEach(([n])=>lv[n]=1);paintCity(lv);setCam(62000+5000*t,0,0,1000,.35);gl.render(MAPS.city.sc,cam);bloomScan(g);
+  X.fillStyle=`rgba(5,5,7,${.35+.37*pr(t,0,.8)})`;X.fillRect(0,0,W,H);
   const a=pr(t,.05,.6);X.fillStyle=RED;X.beginPath();X.arc(262,640,24*a,0,7);X.fill();txt('TONY',560,742+(1-a)*40,F.num(220),WH,a,'center');
   X.fillStyle=RED;X.fillRect(540-190*a,800,380*a,8);
   const b=pr(t,.6,.5);txt('NEW YORK,',540,920,F.disp(66),WH,b,'center');txt('WITHOUT THE NOISE.',540,1000,F.disp(66),WH,b,'center');
@@ -416,8 +525,8 @@ function endcard(s,t,g){
 window.frame=(fi,fmt='image/jpeg')=>{
   const s=SC.find(s=>fi>=s.f0&&fi<s.f0+s.n);const t=(fi-s.f0)/FPS,g=fi/FPS;
   X.setTransform(U,0,0,U,0,0);X.fillStyle='#060607';X.fillRect(0,0,W,H);
-  if(s.id=='s5')weather(s,t,g);else if(s.id=='s6')boroughs(s,t,g);else if(s.id=='s7')endcard(s,t,g);else story(s,t,g);
-  if(t<.2&&s.id!='s1'){const k=1-t/.2;X.fillStyle=`rgba(6,6,7,${.6*k})`;X.fillRect(0,0,W,H);}
+  if(s.id=='s5')weather(s,t,g);else if(s.id=='s6')boroughs(s,t,g);else if(s.id=='s7')endcard(s,t,g);else (E.flow=='classic'?story:journey)(s,t,g);
+  if(t<.2&&E.flow=='classic'&&s.id!='s1'){const k=1-t/.2;X.fillStyle=`rgba(6,6,7,${.6*k})`;X.fillRect(0,0,W,H);}
   if(s.id=='s1'&&t<.2){X.fillStyle=`rgba(6,6,7,${1-t/.2})`;X.fillRect(0,0,W,H);}
   return out.toDataURL(fmt,.95);
 };
