@@ -51,6 +51,9 @@ Sahne haberin anlatımına göre `episode.json` içinde kurulur:
 `path`: [parçacık sahnesi başladıktan sonraki saniye, x (-2.4..2.4), z (-3..2.5, büyük = kameraya yakın)].
 Süre kısa: sahne süresi = `frames/30 - aerial.tcut` saniye (genelde ~4 sn); daha geç zamanlar görünmez, gerekirse `tcut` küçültülür.
 Pozlar (`three/poses.bin`, erkek ve kadın modeli): figür hızına göre kendiliğinden durur, yürür (2,3 m/sn'ye kadar) veya koşar. Sabit poz için `"pose": "sit"` veya `"pose": "bike"` (bisikletli yalnız bu pozla).
+Hazır gruplar (`three/groups.bin`): kalkanlı polis hattı ve bariyer (`police_line`, mavi, ~6 m) ve pankartlı kalabalık (`protest`, ~3,5 m; pankartlar boş). Aynı `incident` türünde `actors` yanına ya da tek başına:
+`"groups": [{"model": "police_line", "x": 0, "z": -2.2, "face": 0, "scale": 0.7}, {"model": "protest", "x": 0, "z": 0.6, "scale": 0.8}]`
+Yalnız kaynakta bildirilen durumda kullan: çevik kuvvet/kalkan haberde yoksa `police_line` ekleme. Kalabalık, `actors` yoksa beyaz, varsa gri çizilir.
 Yere düşmüş/yatan figür eklenmez.
 `body`: "m" (varsayılan) veya "f"; yalnız kaynakta belirtildiyse "f". `face`: duran figürün yönü, derece (0 = kameraya).
 
@@ -61,3 +64,4 @@ Kurallar:
 - Reşit olmayan biri karışmışsa figür kullanılmaz (particles: null).
 
 Motoru indirirken `three/poses.bin` de indirilmeli. Yeniden üretmek için `scripts/poses.py` başındaki kullanıma bak (5 erkek + 5 kadın GLB).
+`three/groups.bin` de indirilmeli; yeniden üretmek için `scripts/groups.py`.
