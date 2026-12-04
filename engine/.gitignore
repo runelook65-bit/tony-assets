@@ -1,0 +1,9 @@
+node_modules/
+assets/
+fonts/
+vo/
+out/
+__pycache__/
+*.mp4
+*.wav
+*.mp3
