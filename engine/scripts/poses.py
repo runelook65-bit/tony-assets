@@ -1,10 +1,12 @@
 """Bake the posed / animated particle models into three/poses.bin (the GLB files are not kept in the repo).
-usage: python3 scripts/poses.py standing.glb walking.glb running.glb sitting.glb cycling.glb
+usage: python3 scripts/poses.py m_standing m_walking m_running m_sitting m_cycling f_standing f_walking f_running f_sitting f_cycling  (.glb paths)
+Clips are stored as stand/walk/run/sit/bike (male) and f_stand/... (female).
 File: uint32 header length, JSON header (padded), int16 x,y,z data. Units: metres * 1000, facing +z, feet at y=0."""
 import json, struct, sys
 import numpy as np
 
-BODY, BIKE, SCALE = 2600, 1300, 1.8 / 4.49          # points per figure, points for the bicycle, model units -> metres
+BODY, BIKE = 2600, 1300                             # points per figure, points for the bicycle
+SCALES = (1.8 / 4.49, 1.72 / 1.82)                  # model units -> metres: male, female
 FRAMES = {'stand': 12, 'walk': 20, 'run': 20, 'sit': 1, 'bike': 20}
 
 def read(path):
@@ -56,7 +58,7 @@ def world(j, d, time):
         return done[i]
     return [mat(i) for i in range(len(nodes))]
 
-def bake(path, frames, seed):
+def bake(path, frames, seed, scale):
     j, d = read(path)
     anim = j.get('animations')
     dur = float(acc(j, d, anim[0]['samplers'][0]['input']).max()) if anim else 0.0
@@ -92,7 +94,7 @@ def bake(path, frames, seed):
             else:
                 p = h @ w[ni].T
             pts.append(p[:, :3])
-        out.append(np.concatenate(pts) * SCALE)
+        out.append(np.concatenate(pts) * scale)
     out = np.stack(out)
     out[..., 1] -= out[..., 1].min()
     out[..., 0] -= np.median(out[..., 0])
@@ -101,8 +103,11 @@ def bake(path, frames, seed):
 
 if __name__ == '__main__':
     clips, data, off = {}, [], 0
-    for k, (name, path) in enumerate(zip(('stand', 'walk', 'run', 'sit', 'bike'), sys.argv[1:6])):
-        pts, dur = bake(path, FRAMES[name], 11 + k)
+    names = [(sex, n) for sex in (0, 1) for n in ('stand', 'walk', 'run', 'sit', 'bike')]
+    assert len(sys.argv) == 11, __doc__
+    for k, ((sex, base), path) in enumerate(zip(names, sys.argv[1:])):
+        name = ('f_' if sex else '') + base
+        pts, dur = bake(path, FRAMES[base], 11 + k, SCALES[sex])
         clips[name] = {'frames': len(pts), 'points': pts.shape[1], 'offset': off, 'dur': round(dur, 3)}
         arr = np.round(pts * 1000).astype('<i2')
         data.append(arr.tobytes())

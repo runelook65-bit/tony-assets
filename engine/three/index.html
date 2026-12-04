@@ -113,7 +113,7 @@ void main(){float f=clamp((uForm-aRand*.45)/.55,0.,1.);f=1.-pow(1.-f,3.);vec3 p=
 p+=.008*vec3(sin(uT*2.1+aPhase),sin(uT*1.7+aPhase*2.),cos(uT*2.4+aPhase));
 vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=max(1.5,uSize*2560./(-mv.z));vC=aCol;vA=clamp((16.+mv.z)/9.,.15,1.)*(.35+.65*f);}`;
 const PFS=`varying vec3 vC;varying float vA;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(vC,smoothstep(.5,.12,d)*.55*vA);}`;
-/* animated male poses (stand, walk, run, sit, bike), see scripts/poses.py */
+/* animated poses (stand, walk, run, sit, bike; female clips are prefixed f_), see scripts/poses.py */
 const POSES=await fetch('poses.bin').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(!b){console.warn('poses.bin missing: static figures');return null;}
   const n=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),d=new Int16Array(b,4+n);
   for(const c of Object.values(h))c.data=d.subarray(c.offset,c.offset+c.frames*c.points*3);return h;});
@@ -141,9 +141,9 @@ function buildParticles(kind,seed,cfg){
     for(const a of [pos,dir,rnd,cols,ph])a.length=0;return g;};
   const actors=[];
   if(kind=='incident'){
-    for(const A of cfg.actors){const c=col(ROLE[A.role][0]),anim=!!POSES&&(A.body!='f'||!!A.pose);
-      if(anim){const n=(POSES[A.pose]||POSES.walk).points;for(let i=0;i<n;i++)add(0,0,0,c);}else figure(0,0,1,1,c,0,A.body||'m',0);
-      actors.push({g:geo(),path:A.path,pose:A.pose,anim,face:(A.face||0)*Math.PI/180});}
+    for(const A of cfg.actors){const c=col(ROLE[A.role][0]),pre=A.body=='f'?'f_':'',anim=!!POSES;
+      if(anim){const n=(POSES[pre+A.pose]||POSES[pre+'walk']).points;for(let i=0;i<n;i++)add(0,0,0,c);}else figure(0,0,1,1,c,0,A.body||'m',0);
+      actors.push({g:geo(),path:A.path,pose:A.pose,pre,anim,face:(A.face||0)*Math.PI/180});}
     for(const z of [-3.6,2.8])line([-5,.02,z],[5,.02,z],700,col('#6a7488'));
   } else if(kind=='crowd'){
     for(let i=0;i<15;i++){const a=i/15*6.283+R()*.25,r=1.5+(i%3)*.75+R()*.2;figure(r*Math.cos(a),r*Math.sin(a),.9+R()*.18,i%5==0?.5:.1,red,Math.atan2(-Math.cos(a),-Math.sin(a)));}
@@ -177,7 +177,7 @@ function poseActors(P,u){
     if(a.anim)setPose(a,a.pose||(speed==0?'stand':speed>2.3?'run':'walk'),u,dist);}
 }
 function setPose(a,name,u,dist){
-  const C=POSES[name]||POSES.stand,ph=STRIDE[name]?dist/STRIDE[name]:u/(C.dur||1),f=(ph-Math.floor(ph))*C.frames;
+  const C=POSES[a.pre+name]||POSES[a.pre+'stand'],ph=STRIDE[name]?dist/STRIDE[name]:u/(C.dur||1),f=(ph-Math.floor(ph))*C.frames;
   const i=Math.floor(f)%C.frames,j=(i+1)%C.frames,w=f-Math.floor(f),n=C.points*3,D=C.data,att=a.o.geometry.attributes.position,out=att.array;
   for(let k=0;k<out.length;k++){const m=k%n;out[k]=(D[i*n+m]*(1-w)+D[j*n+m]*w)/1000;}
   att.needsUpdate=true;
