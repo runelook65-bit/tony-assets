@@ -118,9 +118,12 @@ const loadClips=(file)=>fetch(file).then(r=>r.ok?r.arrayBuffer():null).then(b=>{
   const n=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),d=new Int16Array(b,4+n);
   for(const c of Object.values(h))c.data=d.subarray(c.offset,c.offset+c.frames*c.points*3);return h;});
 const POSES=await loadClips('poses.bin'),GROUPS3=await loadClips('groups.bin'); /* groups: police_line, protest (scripts/groups.py) */
-const VEH=await fetch('vehicles.bin').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(!b){console.warn('vehicles.bin missing');return null;}
+const loadStatic=(file)=>fetch(file).then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(!b){console.warn(file+' missing');return {};}
   const n=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),d=new Int16Array(b,4+n);
-  for(const c of Object.values(h))c.data=d.subarray(c.offset,c.offset+c.points*6);return h;}); /* vehicles keep their own colours, see scripts/vehicles.py */
+  for(const c of Object.values(h))c.data=d.subarray(c.offset,c.offset+c.points*6);return h;});
+/* vehicles and places keep their own colours, see scripts/vehicles.py and scripts/props.py */
+const STATIC=Object.assign({},await loadStatic('vehicles.bin'),await loadStatic('props.bin'));
+const SCALE0={storefront:.27,metro_entrance:.36,turnstiles:.85};
 const STRIDE={walk:1.4,run:2.4,bike:4.5};
 /* crime / incident stories: one figure per person, coloured by role and moved along keyframes */
 const ROLE={police:['#2F7BFF','POLICE'],suspect:['#F0213A','SUSPECT (ALLEGED)'],victim:['#F4F7FF','VICTIM'],bystander:['#8b97ad',null]};
@@ -151,9 +154,9 @@ function buildParticles(kind,seed,cfg){
     for(const G of cfg.groups||[]){const C=GROUPS3&&GROUPS3[G.model];if(!C){console.warn('group not available: '+G.model);continue;}
       const c=col(ROLE[G.model=='police_line'?'police':(G.color=='white'||!(cfg.actors||[]).length)?'victim':'bystander'][0]);for(let i=0;i<C.points;i++)add(0,0,0,c);
       actors.push({g:geo(),group:C,G,anim:true});}
-    for(const V of cfg.vehicles||[]){const M=VEH&&VEH[V.model];if(!M){console.warn('vehicle not available: '+V.model);continue;}
+    for(const V of [...(cfg.vehicles||[]),...(cfg.props||[])]){const M=STATIC[V.model];if(!M){console.warn('model not available: '+V.model);continue;}
       const n=M.points,D=M.data;for(let i=0;i<n;i++){const k=i*3,c=(n+i)*3;add(D[k]/1000,D[k+1]/1000,D[k+2]/1000,{r:D[c]/1000,g:D[c+1]/1000,b:D[c+2]/1000});}
-      actors.push({g:geo(),path:V.path||[[0,V.x||0,V.z||0]],face:(V.face||0)*Math.PI/180,scale:V.scale||.7,anim:false,vehicle:true});}
+      actors.push({g:geo(),path:V.path||[[0,V.x||0,V.z||0]],face:(V.face||0)*Math.PI/180,scale:V.scale||SCALE0[V.model]||.7,anim:false,vehicle:true});}
     for(const z of [-3.6,2.8])line([-5,.02,z],[5,.02,z],700,col('#6a7488'));
   } else if(kind=='crowd'){
     for(let i=0;i<15;i++){const a=i/15*6.283+R()*.25,r=1.5+(i%3)*.75+R()*.2;figure(r*Math.cos(a),r*Math.sin(a),.9+R()*.18,i%5==0?.5:.1,red,Math.atan2(-Math.cos(a),-Math.sin(a)));}

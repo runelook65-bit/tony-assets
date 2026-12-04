@@ -7,7 +7,7 @@ from poses import read, acc, world
 
 SETS = (('ambulance', 7000), ('car', 6000), ('ebike', 3500), ('fire_truck', 9000), ('police_car', 6500), ('taxi', 6500))
 
-def bake(path, total, seed):
+def bake(path, total, seed, keep_ground=False):
     j, d = read(path)
     w = world(j, d, 0)
     pos, col = [], []
@@ -22,7 +22,7 @@ def bake(path, total, seed):
     pos, col = np.concatenate(pos), np.concatenate(col)
     pick = np.random.RandomState(seed).permutation(len(pos))[:total]
     lo, hi = pos.min(0), pos.max(0)
-    pos = pos - [(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2]
+    pos = pos - [(lo[0] + hi[0]) / 2, 0 if keep_ground else lo[1], (lo[2] + hi[2]) / 2]
     return pos[pick], np.clip(col[pick], 0, 1), hi - lo
 
 if __name__ == '__main__':
