@@ -1,14 +1,18 @@
 import numpy as np,subprocess,re,os
 from scipy import signal
 from scipy.ndimage import minimum_filter1d,uniform_filter1d
-SR=48000; D=1849/30; N=int(D*SR)
+import json
+E=json.load(open('episode.json',encoding='utf-8'))
+T={}; f=E['intro']['frames']
+for c in E['scenes']: T[c['id']]=f/30; f+=c['frames']
+SR=48000; D=f/30; N=int(D*SR)
 def load(p,ch=2):
     raw=subprocess.run(['ffmpeg','-v','error','-i',p,'-f','f32le','-ac',str(ch),'-ar',str(SR),'-'],capture_output=True,check=True).stdout
     return np.frombuffer(raw,np.float32).reshape(-1,ch).astype(np.float64)
 A=os.path.expanduser('~/tony_dl_audio/')
 vo=load('vo/vo.mp3')
-T={'s1':125/30,'s2':362/30,'s3':656/30,'s4':949/30,'s5':1336/30,'s6':1636/30,'s7':1714/30}
-SEG=[(0,1.86,.6),(1.86,9.43,T['s1']+.1),(9.43,18.86,T['s2']+.1),(18.86,28.27,T['s3']+.1),(28.27,40.76,T['s4']+.1),(40.76,50.47,T['s5']+.1),(50.47,51.92,T['s6']+.1),(51.92,55.248,T['s7']+.1)]
+vs=[c['voStart'] for c in E['scenes']]+[E['voice']['end']]
+SEG=[(0,vs[0],E['voice']['introAt'])]+[(vs[i],vs[i+1],T[c['id']]+.1) for i,c in enumerate(E['scenes'])]
 V=np.zeros((N,2))
 def add(buf,x,at,g=1.0,fin=.01,fout=.02):
     x=x.copy(); n=len(x); a=int(fin*SR); b=int(fout*SR)
@@ -36,18 +40,19 @@ def peak(x,p): return x*(p/np.abs(x).max())
 def loop(name,start,end,g):
     x=trim(load(A+name)); need=int((end-start)*SR); y=np.tile(x,(need//len(x)+1,1))[:need]
     add(S,peak(y,g),start,1,.4,.6)
-loop('heartbeat.mp3',T['s1'],T['s2'],.22)
-loop('clock-ticking.mp3',T['s3'],T['s4'],.09)
-loop('slow-clock.mp3',T['s4'],T['s5'],.16)
+SX=E['sound']
+for l in SX['loops']: loop(l['file'],T[l['from']],T[l['to']],l['gain'])
 ris=peak(load(A+'riser.mp3'),.28)
-add(S,ris,T['s1']-2.2); add(S,ris,T['s7']-2.2)
+for k in SX['riserBefore']: add(S,ris,T[k]-2.2)
 thud=trim(load(A+'deep-thud.mp3'))[:int(1.6*SR)]; print('thud peak',np.abs(thud).max()); thud=peak(thud,1.0)
-for k in ('s1','s2','s3','s4','s5','s6'): add(S,thud,T[k],.30,.005,.5)
-add(S,thud,T['s7'],.55,.005,.6)
-for at in (T['s2']+5.6,T['s4']+9.5): add(S,thud,at,.16,.005,.5)
+last=E['scenes'][-1]['id']
+for k in T:
+    if k!=last: add(S,thud,T[k],.30,.005,.5)
+add(S,thud,T[last],.55,.005,.6)
+for k,o in SX['extraThuds']: add(S,thud,T[k]+o,.16,.005,.5)
 clk=load(A+'clicking.mp3'); nz=np.argmax(np.abs(clk).max(1)>0.02); clk=peak(clk[nz:],1.0)
-for at in (T['s1']+3.5,T['s3']+3.3): add(S,clk[:int(1.1*SR)],at,.2,.005,.15)
-for at in (6.82,7.38,8.0): add(S,clk[:int(.35*SR)],T['s5']+at,.22,.005,.08)
+for k,o in SX['clicks']: add(S,clk[:int(1.1*SR)],T[k]+o,.2,.005,.15)
+for c in E['weather']['chips']: add(S,clk[:int(.35*SR)],T['s5']+c['at'],.22,.005,.08)
 S*=(1-.45*voice)[:,None]
 mix=V+M+S
 assert np.isfinite(mix).all()

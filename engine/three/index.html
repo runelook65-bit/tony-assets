@@ -24,19 +24,12 @@ const small=document.createElement('canvas');small.width=360;small.height=640;co
 
 /* ---------- scenes definition ---------- */
 const FPS=30;
-const SC=[
- {id:'s1',n:237,vo:7.57,seg:1.86},{id:'s2',n:294,seg:9.43},{id:'s3',n:293,seg:18.86},{id:'s4',n:387,seg:28.27},
- {id:'s5',n:300,seg:40.76},{id:'s6',n:78,seg:50.47},{id:'s7',n:135,seg:51.92}];
-let acc=125;for(const s of SC){s.f0=acc;s.t0=acc/FPS;s.dur=s.n/FPS;acc+=s.n;}
+const E=await (await fetch('episode.json')).json();
+const STORY=E.stories,IDS=Object.keys(STORY),WX=E.weather;
+const pal=c=>({red:RED,amber:AMB,white:WH})[c]||c;
+const SC=E.scenes.map(s=>({id:s.id,n:s.frames,seg:s.voStart}));
+let acc=E.intro.frames;for(const s of SC){s.f0=acc;s.t0=acc/FPS;s.dur=s.n/FPS;acc+=s.n;}
 const TOTAL=acc;
-const LL={s1:{w:[7000,2200,900],vend:700,open:1.7,full:3.1,ring:125,tcut:99},
- s2:{w:[7000,2200,900],vend:700,open:1.7,full:3.2,ring:125,tcut:5.6},
- s3:{w:[7000,2200,900],vend:720,open:1.8,full:3.3,ring:125,tcut:99},
- s4:{w:[16000,8600,5400],vend:5600,open:1.8,full:3.3,ring:0,tcut:9.5}};
-const HEAD={s1:['SHOOTINGS HIT','A RECORD LOW',RED],s2:['COUNCIL VOTES TO','BAN FASTEST E-BIKES',RED],
- s3:['OFFICE ASKING RENT','NEARS A RECORD',AMB],s4:['WEEKEND SUBWAY','CHANGES',AMB],s5:['RAIN TONIGHT,','MILD SATURDAY',AMB]};
-const KICK={s1:'SAFETY · NYPD DATA',s2:'CITY HALL',s3:'ECONOMY',s4:'TRANSIT',s5:'WEATHER · FORECAST'};
-
 /* ---------- map layer ---------- */
 const MAPS={};
 async function loadMap(k){
@@ -68,7 +61,6 @@ function setCam(vw,tx,ty,cy,tilt){ /* vw ground metres across frame; target show
   cam.position.set(tx,ty-Math.sin(tilt)*dist,Math.cos(tilt)*dist);cam.up.set(0,1,0);cam.lookAt(tx,ty,0);
   cam.setViewOffset(W,H,0,H/2-cy,W,H);cam.updateProjectionMatrix();
 }
-const BHI={s1:'Bronx',s2:'Manhattan',s3:'Manhattan',s4:'Manhattan'};
 function paintBoro(map,name,a,hex='#4a2a38'){
   for(const [n,arr] of Object.entries(map.boro)){
     const on=n===name;for(const o of arr){o.m.color.copy(col('#151b27')).lerp(col(hex),on?a:0);o.lm.color.copy(col('#8fa3c4')).lerp(col('#e6ecf7'),on?a:0);}
@@ -98,8 +90,8 @@ c+=(h(gl_FragCoord.xy+seed)-.5)*.035;
 vec2 e=min(vUv,1.-vUv);float a=feather>0.?smoothstep(0.,feather,min(e.x,e.y*1.7778)):1.;gl_FragColor=vec4(c,a);}`;
 async function loadAer(k){
   const sc=new THREE.Scene(),meshes=[],tl=new THREE.TextureLoader();
-  for(let i=0;i<LL[k].w.length;i++){
-    const w=LL[k].w[i];const tex=await tl.loadAsync(`assets/aer/${k}_${w}.jpg`);
+  for(let i=0;i<STORY[k].aerial.widths.length;i++){
+    const w=STORY[k].aerial.widths[i];const tex=await tl.loadAsync(`assets/aer/${k}_${w}.jpg`);
     tex.anisotropy=16;tex.minFilter=THREE.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.colorSpace=THREE.NoColorSpace;
     const m=new THREE.ShaderMaterial({uniforms:{map:{value:tex},feather:{value:i?0.05:0},seed:{value:0}},vertexShader:VS,fragmentShader:FS,transparent:true,depthTest:false});
     const mesh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),m);mesh.renderOrder=i;sc.add(mesh);meshes.push({mesh,w,m});
@@ -155,8 +147,8 @@ function buildParticles(kind,seed){
 }
 const pcam=new THREE.PerspectiveCamera(60,W/H,.1,100);
 function drawParticles(k,u,t,dur){
-  const P=PS[k];P.m.uniforms.uForm.value=cl(.35+u/1.4);P.m.uniforms.uT.value=t;
-  const e=INOUT(u/dur),a=(k=='s2'?-.35:.3)+(k=='s2'?.55:-.45)*e,r=9.2-1.6*e,h=3.4-.9*e;
+  const P=PS[k],crowd=STORY[k].particles.kind=='crowd';P.m.uniforms.uForm.value=cl(.35+u/1.4);P.m.uniforms.uT.value=t;
+  const e=INOUT(u/dur),a=(crowd?-.35:.3)+(crowd?.55:-.45)*e,r=9.2-1.6*e,h=3.4-.9*e;
   pcam.position.set(r*Math.sin(a),h,r*Math.cos(a));pcam.lookAt(0,1.2,0);pcam.setViewOffset(W,H,0,170,W,H);pcam.updateProjectionMatrix();
   gl.render(P.sc,pcam);
   X.drawImage(gl.domElement,0,0,W,H);
@@ -175,9 +167,9 @@ function grad(y0,y1,stops){const g=X.createLinearGradient(0,y0,0,y1);for(const [
 function logo(){X.fillStyle=RED;X.beginPath();X.arc(68,176,9,0,7);X.fill();txt('TONY.',88,194,F.num(54),WH);}
 function chip(label,a=1){const f=F.b(22);const w=wid(label,f,1.5)+36;X.globalAlpha=a;X.fillStyle='rgba(8,12,20,.82)';X.strokeStyle='rgba(150,180,220,.55)';X.lineWidth=2;X.beginPath();X.roundRect(950-w,152,w,48,10);X.fill();X.stroke();X.globalAlpha=1;txt(label,950-w/2,184,f,WH,a,'center',1.5);}
 function headline(k,t){
-  const [a,b,c]=HEAD[k];const s1=fit(a,F.disp,88,940),s2=fit(b,F.disp,88,940);
+  const H0=k=='weather'?WX:STORY[k],[a,b]=H0.headline,c=pal(H0.accent);const s1=fit(a,F.disp,88,940),s2=fit(b,F.disp,88,940);
   const k0=pr(t,.15),k1=pr(t,.15,.5),k2=pr(t,.29,.5);
-  X.fillStyle=c;X.fillRect(64,268,56*k0,7);txt(KICK[k],134,280,F.b(25),GREY,k0,'left',4);
+  X.fillStyle=c;X.fillRect(64,268,56*k0,7);txt(H0.kicker,134,280,F.b(25),GREY,k0,'left',4);
   txt(a,62,378+(1-k1)*34,F.disp(s1),WH,k1,'left',-1);txt(b,62,378+s2+10+(1-k2)*34,F.disp(s2),c,k2,'left',-1);
 }
 function odometer(str,x,y,size,color,t,st){
@@ -202,42 +194,18 @@ function lines(x,y,label,main,sub,acc,ms=40,maxw=840){
   txt(label,x,y+36,F.b(21),acc,1,'left',2.5);const s=fit(main,F.disp,ms,maxw);txt(main,x,y+82,F.disp(s),WH);
   if(sub)txt(sub,x,y+116,F.s(fit(sub,F.s,23,maxw)),GREY);
 }
-const CARDS={
- s1:t=>{
-  card(60,955,890,140,RED,t,3.3,(x,y)=>{txt('SHOOTING INCIDENTS · JAN–NOV 2026',x,y+36,F.b(21),RED,1,'left',2.5);const w=odometer('584',x,y+122,96,WH,t,3.5);
-    txt('↓ 10.6%  vs 653 in 2025',x+w+30,y+86,F.disp(36),WH);txt('NYPD · PRELIMINARY · RECORD LOW',x+w+30,y+119,F.s(22),GREY);});
-  card(60,1105,890,132,RED,t,5.9,(x,y)=>lines(x,y,'BOROUGH-WIDE · MAJOR CRIME','The Bronx: down 10.5%','Largest borough decline · NYPD, Jan–Nov vs 2025',RED));
- },
- s2:t=>{
-  card(60,960,890,132,RED,t,2.9,(x,y)=>lines(x,y,'CLASS 3 E-BIKES · UP TO 25 MPH','Sales and rentals end after 1 year','Street use phased out later · NYC Council, Dec. 3',RED));
-  card(60,1104,890,132,RED,t,5.9,(x,y)=>lines(x,y,'NEXT STEP','The bills go to the mayor','Delivery workers rallied at City Hall · ABC7, FOX 5',RED));
- },
- s3:t=>{
-  card(60,955,890,140,AMB,t,3.0,(x,y)=>{txt('MANHATTAN AVG. ASKING RENT · NOVEMBER',x,y+36,F.b(21),AMB,1,'left',2.5);const w=odometer('$79.94',x,y+122,96,WH,t,3.3);
-    txt('per sq. ft. · offices',x+w+30,y+86,F.disp(32),WH);txt('COLLIERS',x+w+30,y+119,F.s(23),GREY);});
-  card(60,1105,890,132,AMB,t,6.2,(x,y)=>lines(x,y,'LOWER MANHATTAN','44.2% of November leasing','Colliers · reported by Commercial Observer',AMB));
- },
- s4:t=>{
-  card(60,1112,890,126,AMB,Math.min(t,99),.5,(x,y)=>{
-    if(t<2.8)lines(x,y,'TODAY · NYC DOT','Gridlock Alert Day','Walk, bike or take transit if you can',AMB,38);
-    else if(t<5.1)lines(x,y,'SATURDAY + SUNDAY · MTA PLANNED WORK','No C trains all weekend','A runs local 168 St–Canal St · check before you go',AMB,38);
-    else if(t<11.3)lines(x,y,'FRI 11:45 PM – MON 5 AM','No A trains: 168 St–207 St','Reported by PIX11 · MTA planned work',AMB,38);
-    else lines(x,y,'REPLACEMENT SERVICE','Free shuttle buses','Check mta.info before you travel',AMB,38);
+function drawCard(c,t,acc){
+  card(60,c.y,890,c.h,acc,t,c.at,(x,y)=>{
+    if(c.type=='number'){txt(c.label,x,y+36,F.b(21),acc,1,'left',2.5);const w=odometer(c.value,x,y+122,96,WH,t,c.odoAt);
+      txt(c.big,x+w+30,y+86,F.disp(c.bigSize),WH);txt(c.small,x+w+30,y+119,F.s(c.smallSize),GREY);return;}
+    const v=c.type=='rotate'?c.steps.find(s=>s.until==null||t<s.until):c;
+    lines(x,y,v.label,v.main,v.sub,acc,v.mainSize);
   });
- }
-};
+}
 
 /* ---------- captions ---------- */
 /* [voStart, word, flag]; '|' starts a new group */
-const CAP={
- s1:[[2.0,'The'],[2.16,'NYPD'],[2.96,'says'],'|',[3.28,'shootings'],[3.76,'hit'],[3.92,'a'],[4.08,'record',1],[4.48,'low:',1],'|',[5.36,'584',1],[6.64,'through'],[7.04,'November,'],'|',[7.68,'down'],[8.0,'more'],[8.16,'than'],[8.4,'10%.',1]],
- s2:[[9.68,'The'],[9.84,'City'],[10.08,'Council'],[10.48,'passed'],'|',[10.8,'a'],[10.96,'ban',1],[11.28,'on'],[11.4,'the'],[11.6,'fastest',1],[12.16,'e-bikes.',1],'|',[13.12,'Sales'],[13.52,'would'],[13.68,'end'],[14.0,'after'],[14.32,'a'],[14.48,'year.',1],'|',[15.2,'Next'],[15.44,'stop,'],[16.12,'the'],[16.24,'mayor.',1],'|',[17.04,'Delivery'],[17.52,'workers'],[17.92,'protested.',1]],
- s3:[[19.12,'In'],[19.32,'Manhattan,'],'|',[20.08,'the'],[20.32,'average'],[20.56,'office'],'|',[20.96,'asking'],[21.36,'rent'],[21.64,'reached'],'|',[22.08,'$79.94',1],[24.24,'a'],[24.32,'square'],[24.8,'foot,'],'|',[25.28,'Colliers'],[25.84,'says.'],'|',[26.4,'That'],[26.64,'is'],[26.96,'nearly',1],[27.36,'a',1],[27.6,'record.',1]],
- s4:[[28.56,'Today'],[29.04,'is'],[29.2,'a'],[29.36,'Gridlock',1],[29.92,'Alert',1],[30.32,'Day.',1],'|',[30.96,'This'],[31.24,'weekend,'],'|',[31.8,'there'],[31.92,'are'],[32.16,'no',1],[32.4,'C',1],[32.64,'trains.',1],'|',[33.44,'And'],[33.6,'from'],[33.76,'late'],[33.92,'tonight'],'|',[34.28,'to'],[34.4,'early'],[34.72,'Monday,'],'|',[35.44,'no',1],[35.76,'A',1],[36.0,'trains',1],'|',[36.48,'between'],[36.8,'168th',1],'|',[37.8,'and'],[38.0,'207th',1],[38.88,'Streets.'],'|',[39.68,'Take'],[39.88,'the'],[40.0,'free',1],[40.24,'shuttle.',1]],
- s5:[[41.04,'Partly'],[41.36,'sunny'],[41.68,'today,'],'|',[42.24,'near'],[42.4,'57.',1],'|',[43.6,'Rain',1],[43.88,'after'],[44.08,'10'],[44.32,'tonight.'],'|',[45.12,'Saturday,'],[45.84,'near'],[46.0,'65.',1],'|',[47.48,'Crime,'],[48.04,'bikes,'],[48.6,'or'],[48.72,'trains?'],'|',[49.6,'Comment'],[49.92,'below.',1]],
- s6:[[50.72,'Which'],[50.96,'borough',1],'|',[51.28,'are'],[51.44,'you'],[51.6,'in?']],
- s7:[[52.28,'Follow'],[52.56,'TONY,',1],'|',[53.28,'for'],[53.44,'New'],[53.6,'York'],'|',[54.08,'without'],[54.44,'the'],[54.56,'noise.']]
-};
+const CAP=E.captions;
 const GROUPS={};
 for(const s of SC){const g=[[]];for(const e of CAP[s.id]){if(e==='|')g.push([]);else g[g.length-1].push({t:e[0]-s.seg+.1,w:e[1],k:e[2]||0});}GROUPS[s.id]=g;}
 function caption(sid,t,cy,strip,chipc){
@@ -271,21 +239,20 @@ function ringLabel(cx,cy,l1,l2,a,acc){
   const w=Math.max(wid(l1,F.b(26),1),wid(l2,F.b(19),2))+36;X.globalAlpha=a;X.fillStyle='rgba(6,9,15,.85)';X.beginPath();X.roundRect(cx-w/2,cy,w,76,10);X.fill();X.fillStyle=acc;X.fillRect(cx-w/2,cy,w,4);X.globalAlpha=1;
   txt(l1,cx,cy+36,F.b(26),WH,a,'center',1);txt(l2,cx,cy+64,F.b(19),GREY,a,'center',2);
 }
-const PLACE={s1:'THE BRONX · NEAR E 161 ST',s2:'NEAR CITY HALL PARK',s3:'WORLD TRADE CENTER AREA',s4:''};
 function photoOverlay(k,t,vw,cy){
-  const L=LL[k];const acc=HEAD[k][2];const d=pr(t,L.full-.4,.9);
-  if(k=='s1'){
-    ringLabel(540,860,'THE BRONX · BOROUGH-WIDE DATA','VIEW NEAR E 161 ST · NOT A CRIME SCENE',pr(t,L.full,.5),acc);
-  } else if(k!=='s4'){
+  const S0=STORY[k],L=S0.aerial,O=S0.overlay,acc=pal(S0.accent);const d=pr(t,L.full-.4,.9);
+  if(O.type=='borough'){
+    ringLabel(540,860,O.line1,O.line2,pr(t,L.full,.5),acc);
+  } else if(O.type=='ring'){
     const r=L.ring;X.strokeStyle=acc;X.lineWidth=5;X.setLineDash([]);X.beginPath();X.arc(540,cy,r,-Math.PI/2,-Math.PI/2+6.283*d);X.stroke();
     X.globalAlpha=.12*d;X.fillStyle=acc;X.beginPath();X.arc(540,cy,r,0,7);X.fill();X.globalAlpha=1;
-    ringLabel(540,cy+r+14,PLACE[k],'AREA · APPROXIMATE',pr(t,L.full,.5),acc);
+    ringLabel(540,cy+r+14,O.label,'AREA · APPROXIMATE',pr(t,L.full,.5),acc);
   } else {
-    const ppm=W/vw;const P=(e,n)=>[540+e*ppm,cy-n*ppm];const a=P(-805,-1534),b=P(850,1511);
+    const ppm=W/vw;const P=(e,n)=>[540+e*ppm,cy-n*ppm];const [E0,E1]=O.ends,a=P(E0.east,E0.north),b=P(E1.east,E1.north);
     X.strokeStyle=AMB;X.lineWidth=7;X.setLineDash([18,14]);X.beginPath();X.moveTo(...a);X.lineTo(a[0]+(b[0]-a[0])*d,a[1]+(b[1]-a[1])*d);X.stroke();X.setLineDash([]);
-    for(const [p,n,dx] of [[a,'168 ST',-1],[b,'207 ST',1]]){const al=pr(t,L.full+(dx>0?.5:0),.4);X.globalAlpha=al;X.strokeStyle=WH;X.lineWidth=5;X.beginPath();X.arc(p[0],p[1],24+4*Math.sin(t*5),0,7);X.stroke();X.fillStyle=AMB;X.beginPath();X.arc(p[0],p[1],11,0,7);X.fill();
+    for(const [p,n,dx] of [[a,E0.label,-1],[b,E1.label,1]]){const al=pr(t,L.full+(dx>0?.5:0),.4);X.globalAlpha=al;X.strokeStyle=WH;X.lineWidth=5;X.beginPath();X.arc(p[0],p[1],24+4*Math.sin(t*5),0,7);X.stroke();X.fillStyle=AMB;X.beginPath();X.arc(p[0],p[1],11,0,7);X.fill();
       const w=wid(n,F.b(30),1)+30;const lx=dx<0?p[0]-42-w:p[0]+42;X.fillStyle='rgba(6,9,15,.88)';X.beginPath();X.roundRect(lx,p[1]-28,w,56,8);X.fill();X.globalAlpha=1;txt(n,lx+15,p[1]+11,F.b(30),WH,al,'left',1);}
-    ringLabel(300,cy-60,'UPPER MANHATTAN','STRAIGHT LINE · APPROXIMATE',pr(t,L.full+.3,.5),AMB);
+    ringLabel(300,cy-60,O.line1,O.line2,pr(t,L.full+.3,.5),AMB);
   }
   scaleBar(vw);
   txt('AERIAL PHOTO · NOT LIVE',64,1385,F.b(21),WH,1,'left',2);
@@ -293,19 +260,18 @@ function photoOverlay(k,t,vw,cy){
 }
 
 /* ---------- story scene ---------- */
-const CY={s1:720,s2:720,s3:720,s4:780};
 function story(s,t,g){
-  const k=s.id,L=LL[k],cy=CY[k];const acc=HEAD[k][2];const tc=L.tcut;
-  const stage = t>=tc;
+  const k=s.id,S0=STORY[k],L=S0.aerial,cy=S0.cy;const acc=pal(S0.accent);const tc=L.tcut;
+  const stage = !!S0.particles && t>=tc;
   const zoomEnd=Math.min(tc,s.dur)-.1;
-  const vwMatch=L.w[0]*(k=='s4'?.62:.62);           /* ground width at iris open */
+  const vwMatch=L.widths[0]*.62;           /* ground width at iris open */
   let vw;                                           /* one continuous zoom: map -> photo */
   if(t<L.open) vw=Math.exp(Math.log(80000)+(Math.log(vwMatch)-Math.log(80000))*INOUT(t/L.open));
   else {const u=cl((t-L.open)/(zoomEnd-L.open));const e=1-Math.pow(1-u,1.9);vw=Math.exp(Math.log(vwMatch)+(Math.log(L.vend)-Math.log(vwMatch))*e);}
   const ie=INOUT((t-L.open)/(L.full-L.open));
   let photo=false;
   if(!stage){
-    if(ie<1){ drawMap(k,vw,cy,.38*(1-INOUT(t/L.open)),BHI[k],pr(t,.5,.8));bloomScan(g);
+    if(ie<1){ drawMap(k,vw,cy,.38*(1-INOUT(t/L.open)),S0.borough,pr(t,.5,.8));bloomScan(g);
       /* converging brackets */
       const bp=cl((t-L.open+.8)/.8);if(bp>0&&ie<.5){const r=Math.max(2,260-170*OUTX(bp));X.strokeStyle='rgba(230,240,255,'+(bp*(1-ie*2))+')';X.lineWidth=4;for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]){X.beginPath();X.moveTo(540+a*r,cy+b*(r-40));X.lineTo(540+a*r,cy+b*r);X.lineTo(540+a*(r-40),cy+b*r);X.stroke();}}
     }
@@ -340,9 +306,9 @@ function story(s,t,g){
   }
   if(photo){ const dv=tc<99?cl((t-(tc-.4))/.4):0; if(dv<.5) photoOverlay(k,t,vw,cy); }
   if(!photo&&!stage&&ie<=0){grad(0,600,[[0,.9],[.7,.5],[1,0]]);txt('MAP: NYC OPEN DATA',64,1470,F.b(18),'#9fb0cc',1,'left',1.5);
-    const al=pr(t,.6,.5)*(1-cl((t-L.open+.2)/.3));txt(BHI[k].toUpperCase(),540,cy+240,F.b(34),WH,al,'center',12);}
-  logo();chip(stage?'ILLUSTRATION · NOT THE EVENT':(ie>=.6?'NOT THE EVENT':KICK[k].split(' ·')[0]));
-  headline(k,t);CARDS[k](t);
+    const al=pr(t,.6,.5)*(1-cl((t-L.open+.2)/.3));txt(S0.borough.toUpperCase(),540,cy+240,F.b(34),WH,al,'center',12);}
+  logo();chip(stage?'ILLUSTRATION · NOT THE EVENT':(ie>=.6?'NOT THE EVENT':S0.kicker.split(' ·')[0]));
+  headline(k,t);for(const c of S0.cards)drawCard(c,t,acc);
   const onPhoto=ie>.5||stage;
   caption(k,t,onPhoto?1332:1385,onPhoto,acc==AMB?AMB:RED);
 }
@@ -352,13 +318,12 @@ const tmp=document.createElement('canvas');tmp.width=RW;tmp.height=RH;const tx=t
 function rain(g,a){const R=rng(11);X.strokeStyle=`rgba(150,190,255,${.35*a})`;X.lineWidth=2.5;X.beginPath();for(let i=0;i<220;i++){const x=R()*1300-100,sp=900+R()*600,y=(R()*2200+g*sp)%2200-150;X.moveTo(x,y);X.lineTo(x-14,y+46);}X.stroke();}
 function weather(s,t,g){
   const vw=62000-9000*INOUT(t/s.dur);paintBoro(MAPS.city,null,0);setCam(vw,0,0,930,.3);gl.render(MAPS.city.sc,cam);bloomScan(g);
-  rain(g,pr(t,2.7,.8)*(1-pr(t,6.5,.6)*.6));
+  if(WX.rain)rain(g,pr(t,WX.rain.from,.8)*(1-pr(t,WX.rain.fade,.6)*.6));
   grad(0,640,[[0,.92],[.7,.6],[1,0]]);grad(1000,1920,[[0,0],[.3,.8],[1,.92]]);
-  logo();chip('FORECAST · NWS');headline('s5',t);
-  const col3=[['TODAY','57°','Partly sunny',.5,WH],['TONIGHT','RAIN','After 10 PM · 100%',2.8,'#8fc0ff'],['SATURDAY','65°','Cloudy, then sunny',4.3,AMB]];
-  col3.forEach((c,i)=>{const x=60+i*302;card(x,1010,288,240,i==2?AMB:i==1?'#6f9fe0':WH,t,c[3],(cx,y)=>{txt(c[0],cx-8,y+46,F.b(23),GREY,1,'left',3);txt(c[1],cx-12,y+162,F.num(i==1?104:132),c[4]);txt(c[2],cx-8,y+214,F.s(fit(c[2],F.s,21,252)),GREY);});});
-  const ch=['CRIME?','BIKES?','TRAINS?'];ch.forEach((c,i)=>{const st=[6.82,7.38,8.0][i];const a=pr(t,st,.35);if(a<=0)return;const x=215+i*325;X.globalAlpha=a;X.fillStyle=i==0?RED:i==1?AMB:'#2b4d86';X.beginPath();X.roundRect(x-140,720+(1-a)*40,280,92,46);X.fill();X.globalAlpha=1;txt(c,x,781+(1-a)*40,F.disp(40),i==1?'#111318':WH,a,'center');});
-  txt('NWS NEW YORK · CENTRAL PARK · ISSUED THU 5:06 PM ET',64,1470,F.b(19),'#C8D4E8',1,'left',1);
+  logo();chip(WX.badge);headline('weather',t);
+  WX.columns.forEach((c,i)=>{const x=60+i*302;card(x,1010,288,240,pal(c.accent),t,c.at,(cx,y)=>{txt(c.label,cx-8,y+46,F.b(23),GREY,1,'left',3);txt(c.value,cx-12,y+162,F.num(c.size),pal(c.color));txt(c.note,cx-8,y+214,F.s(fit(c.note,F.s,21,252)),GREY);});});
+  WX.chips.forEach((c,i)=>{const a=pr(t,c.at,.35);if(a<=0)return;const x=215+i*325;X.globalAlpha=a;X.fillStyle=i==0?RED:i==1?AMB:'#2b4d86';X.beginPath();X.roundRect(x-140,720+(1-a)*40,280,92,46);X.fill();X.globalAlpha=1;txt(c.text,x,781+(1-a)*40,F.disp(40),i==1?'#111318':WH,a,'center');});
+  txt(WX.source,64,1470,F.b(19),'#C8D4E8',1,'left',1);
   caption('s5',t,1330,true,AMB);
 }
 const BO=[['Manhattan',-73.97,40.775],['Brooklyn',-73.95,40.645],['Queens',-73.815,40.715],['Bronx',-73.865,40.85],['Staten Island',-74.15,40.58]];
@@ -394,8 +359,8 @@ window.frame=(fi,fmt='image/jpeg')=>{
 };
 window.init=async()=>{
   await Promise.all(['64px IDisp','64px IB','64px IS','760 64px RobN'].map(f=>document.fonts.load(f)));
-  for(const k of ['s1','s2','s3','s4']){await loadMap(k);await loadAer(k);}
-  await loadMap('city');PS.s2=buildParticles('crowd',5);PS.s4=buildParticles('platform',9);
+  for(const k of IDS){await loadMap(k);await loadAer(k);}
+  await loadMap('city');for(const k of IDS){const p=STORY[k].particles;if(p)PS[k]=buildParticles(p.kind,p.seed);}
   return {total:TOTAL,sc:SC.map(s=>[s.id,s.f0,s.n])};
 };
 window.READY=true;
