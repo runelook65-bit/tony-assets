@@ -112,12 +112,15 @@ const PVS=`attribute vec3 aDir;attribute float aRand;attribute vec3 aCol;attribu
 void main(){float f=clamp((uForm-aRand*.45)/.55,0.,1.);f=1.-pow(1.-f,3.);vec3 p=position+aDir*(1.-f)*2.4;
 p+=.008*vec3(sin(uT*2.1+aPhase),sin(uT*1.7+aPhase*2.),cos(uT*2.4+aPhase));
 vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=max(1.5,uSize*2560./(-mv.z));vC=aCol;vA=clamp((16.+mv.z)/9.,.15,1.)*(.35+.65*f);}`;
-const PFS=`varying vec3 vC;varying float vA;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(vC,smoothstep(.5,.12,d)*.55*vA);}`;
+const PFS=`uniform float uGain;varying vec3 vC;varying float vA;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(vC,smoothstep(.5,.12,d)*.55*vA*uGain);}`;
 /* animated poses (stand, walk, run, sit, bike; female clips are prefixed f_), see scripts/poses.py */
 const loadClips=(file)=>fetch(file).then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(!b){console.warn(file+' missing');return null;}
   const n=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),d=new Int16Array(b,4+n);
   for(const c of Object.values(h))c.data=d.subarray(c.offset,c.offset+c.frames*c.points*3);return h;});
 const POSES=await loadClips('poses.bin'),GROUPS3=await loadClips('groups.bin'); /* groups: police_line, protest (scripts/groups.py) */
+const VEH=await fetch('vehicles.bin').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(!b){console.warn('vehicles.bin missing');return null;}
+  const n=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),d=new Int16Array(b,4+n);
+  for(const c of Object.values(h))c.data=d.subarray(c.offset,c.offset+c.points*6);return h;}); /* vehicles keep their own colours, see scripts/vehicles.py */
 const STRIDE={walk:1.4,run:2.4,bike:4.5};
 /* crime / incident stories: one figure per person, coloured by role and moved along keyframes */
 const ROLE={police:['#2F7BFF','POLICE'],suspect:['#F0213A','SUSPECT (ALLEGED)'],victim:['#F4F7FF','VICTIM'],bystander:['#8b97ad',null]};
@@ -148,6 +151,9 @@ function buildParticles(kind,seed,cfg){
     for(const G of cfg.groups||[]){const C=GROUPS3&&GROUPS3[G.model];if(!C){console.warn('group not available: '+G.model);continue;}
       const c=col(ROLE[G.model=='police_line'?'police':(G.color=='white'||!(cfg.actors||[]).length)?'victim':'bystander'][0]);for(let i=0;i<C.points;i++)add(0,0,0,c);
       actors.push({g:geo(),group:C,G,anim:true});}
+    for(const V of cfg.vehicles||[]){const M=VEH&&VEH[V.model];if(!M){console.warn('vehicle not available: '+V.model);continue;}
+      const n=M.points,D=M.data;for(let i=0;i<n;i++){const k=i*3,c=(n+i)*3;add(D[k]/1000,D[k+1]/1000,D[k+2]/1000,{r:D[c]/1000,g:D[c+1]/1000,b:D[c+2]/1000});}
+      actors.push({g:geo(),path:V.path||[[0,V.x||0,V.z||0]],face:(V.face||0)*Math.PI/180,scale:V.scale||.7,anim:false,vehicle:true});}
     for(const z of [-3.6,2.8])line([-5,.02,z],[5,.02,z],700,col('#6a7488'));
   } else if(kind=='crowd'){
     for(let i=0;i<15;i++){const a=i/15*6.283+R()*.25,r=1.5+(i%3)*.75+R()*.2;figure(r*Math.cos(a),r*Math.sin(a),.9+R()*.18,i%5==0?.5:.1,red,Math.atan2(-Math.cos(a),-Math.sin(a)));}
@@ -164,10 +170,12 @@ function buildParticles(kind,seed,cfg){
   const dust=kind=='incident'?col('#39435a'):blue;
   for(let i=0;i<5000;i++)add((R()-.5)*16,R()*5.5,(R()-.5)*14,dust);
   const g=geo();
-  const m=new THREE.ShaderMaterial({uniforms:{uForm:{value:0},uT:{value:0},uSize:{value:.0135}},vertexShader:PVS,fragmentShader:PFS,transparent:true,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending});
+  const m=new THREE.ShaderMaterial({uniforms:{uForm:{value:0},uT:{value:0},uSize:{value:.0135},uGain:{value:1}},vertexShader:PVS,fragmentShader:PFS,transparent:true,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending});
   const sc=new THREE.Scene();sc.background=col('#060607');sc.add(new THREE.Points(g,m));
   const grid=new THREE.GridHelper(24,32,col('#26324a'),col('#18202f'));sc.add(grid);
-  for(const a of actors){a.o=new THREE.Points(a.g,m);a.o.frustumCulled=false;sc.add(a.o);}
+  /* vehicles: sparse points over large surfaces, so draw them bigger and brighter without shifting their hue */
+  const mv=m.clone();mv.uniforms={uForm:m.uniforms.uForm,uT:m.uniforms.uT,uSize:{value:.019},uGain:{value:1.4}};
+  for(const a of actors){a.o=new THREE.Points(a.g,a.vehicle?mv:m);a.o.frustumCulled=false;sc.add(a.o);}
   return {sc,m,actors};
 }
 /* path: [[seconds after the particle stage starts, x, z], ...]; figures face the way they move and
@@ -179,7 +187,7 @@ function poseActors(P,u){
     for(let i=1;i<K.length;i++){const [t0,x0,z0]=K[i-1],[t1,x1,z1]=K[i];if(u<=t0)break;
       const e=INOUT((u-t0)/Math.max(.01,t1-t0)),len=Math.hypot(x1-x0,z1-z0);x=x0+(x1-x0)*e;z=z0+(z1-z0)*e;dist+=len*e;
       if(len>.05){yaw=Math.atan2(x1-x0,z1-z0);if(u<t1)speed=len/Math.max(.01,t1-t0);}}
-    a.o.position.set(x,0,z);a.o.rotation.y=yaw;
+    a.o.position.set(x,0,z);a.o.rotation.y=yaw;if(a.scale)a.o.scale.setScalar(a.scale);
     if(a.anim)setPose(a,a.pose||(speed==0?'stand':speed>2.3?'run':'walk'),u,dist);}
 }
 function setPose(a,name,u,dist){
@@ -308,7 +316,7 @@ function photoOverlay(k,t,vw,cy){
 
 /* ---------- story scene ---------- */
 function legend(p,a){
-  const used=Object.keys(ROLE).filter(r=>ROLE[r][1]&&((p.actors||[]).some(x=>x.role==r)||r=='police'&&(p.actors||[]).length&&(p.groups||[]).some(g=>g.model=='police_line'))),f=F.b(23);
+  const used=Object.keys(ROLE).filter(r=>ROLE[r][1]&&((p.actors||[]).some(x=>x.role==r)||r=='police'&&(p.actors||[]).length&&((p.groups||[]).some(g=>g.model=='police_line')||(p.vehicles||[]).some(v=>v.model=='police_car')))),f=F.b(23);
   const ws=used.map(r=>wid(ROLE[r][1],f,1.5)+34),total=ws.reduce((m,w)=>m+w,0)+36*(used.length-1);let x=540-total/2;
   used.forEach((r,i)=>{X.globalAlpha=a;X.fillStyle=ROLE[r][0];X.beginPath();X.arc(x+10,572,10,0,7);X.fill();X.globalAlpha=1;txt(ROLE[r][1],x+30,580,f,WH,a,'left',1.5);x+=ws[i]+36;});
 }

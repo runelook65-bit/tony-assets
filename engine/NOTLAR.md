@@ -54,6 +54,9 @@ Pozlar (`three/poses.bin`, erkek ve kadın modeli): figür hızına göre kendil
 Hazır gruplar (`three/groups.bin`): kalkanlı polis hattı ve bariyer (`police_line`, mavi, ~6 m) ve pankartlı kalabalık (`protest`, ~3,5 m; pankartlar boş). Aynı `incident` türünde `actors` yanına ya da tek başına:
 `"groups": [{"model": "police_line", "x": 0, "z": -2.2, "face": 0, "scale": 0.7}, {"model": "protest", "x": 0, "z": 0.6, "scale": 0.8}]`
 Yalnız kaynakta bildirilen durumda kullan: çevik kuvvet/kalkan haberde yoksa `police_line` ekleme. Kalabalık, `actors` yoksa beyaz, varsa gri çizilir.
+Araçlar (`three/vehicles.bin`, kendi renkleriyle): `ambulance`, `car`, `ebike`, `fire_truck`, `police_car`, `taxi`. Sabit ya da `path` ile hareketli (ön tarafa doğru gider; tekerler dönmez):
+`"vehicles": [{"model": "police_car", "face": 70, "path": [[0, -3, -1.5], [2.5, -1, -1.5]]}, {"model": "taxi", "x": 1.5, "z": -2.5, "face": 90, "scale": 0.6}]`
+`face` 90 = yandan görünüm; `scale` varsayılan 0.7. Yalnız kaynakta geçen araç eklenir.
 Yere düşmüş/yatan figür eklenmez.
 `body`: "m" (varsayılan) veya "f"; yalnız kaynakta belirtildiyse "f". `face`: duran figürün yönü, derece (0 = kameraya).
 
@@ -65,3 +68,4 @@ Kurallar:
 
 Motoru indirirken `three/poses.bin` de indirilmeli. Yeniden üretmek için `scripts/poses.py` başındaki kullanıma bak (5 erkek + 5 kadın GLB).
 `three/groups.bin` de indirilmeli; yeniden üretmek için `scripts/groups.py`.
+`three/vehicles.bin` de indirilmeli; yeniden üretmek için `scripts/vehicles.py`.
