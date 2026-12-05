@@ -157,3 +157,9 @@ Yeni haber sahnelerinde varsayılan yönetmenlik budur; kamera, kurgu ve sahne t
 - Sayı anlatılıyorsa nesne sayısı gerçek sayıya eşit olur (255 proje = 255 kare).
 - Etik sınırlar aynen geçerli: olay anı, yaralanma, silah, hareket ettirilen kaza aracı yok; bu tablolarda insan figürü yok. Mekânlar temsilidir; "ILLUSTRATION · NOT THE EVENT" etiketi kalır.
 - Render süresi eskisinden uzundur (yazılım WebGL, geçişlerde kare iki kez çizilir; bu ortamda kare başına yaklaşık 0.3-3 sn). Parçaları iki paralel işte ve `nohup` ile al.
+
+## Kalite standardı: her Reel'de (5 Aralık 2026, Cicero istedi)
+Cicero: her Reel bu kalitede olacak — detaylı sahne, sinematik, Ken Burns tarzı. Ölçü: `three/kenburns.js` içindeki dört sahne.
+- Her parçacık sahnesi konuya özel yazılır: asıl nesne ayrıntılı (yüzeyden örneklenmiş, ışıklı), mekân katmanlı (arka plan, ışık, hava), tabela/tarih/sayı sahnenin içinde.
+- Kamera ve kurgu: yukarıdaki Ken Burns kuralları. Eski `cinema.js` genel sahneleri yeni Reel'de kullanılmaz.
+- Teslimden önce her plandan test karesi bakılır. Bu seviyede kurulamayan sahne olursa teslim mesajında açıkça söylenir.
