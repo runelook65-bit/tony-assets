@@ -1,6 +1,6 @@
 /* Cinematic particle scenes (particles.kind:"cinema"). Director rules: three layers (soft foreground,
    sharp subject, place behind), low eye-level camera, one light accent, one purposeful movement.
-   particles: {"kind":"cinema","scene":"ride|dots|tower|platform|street","seed":n, ...} */
+   particles: {"kind":"cinema","scene":"ride|chase|dots|tower|platform|street","seed":n, ...} */
 import * as THREE from 'three';
 
 const VS=`attribute vec3 aCol;attribute float aPh,aRand;uniform float uT,uSize,uFocus,uForm;varying vec3 vC;varying float vA;
@@ -250,6 +250,76 @@ return function build(cfg){
         {t:0,  from:[-1.8,2.6,4.2],to:[-2.2,2.7,3.4],look:[-2.9,2.7,-3.2],off:60},
         {t:.42,from:[-3.2,1.2,10.5], to:[-2.4,1.25,10.0], look:[-.9,1.6,-1.6],off:100}]);return [];};
     off=0;
+  }
+  else if(cfg.scene=='chase'){
+    /* vehicle pursuit in the approved car-chase look (5 Dec 2026): dark solid bodies, bright edges, surface particles,
+       role colours (suspect red, police blue, traffic grey), light pools, scrolling night street, one continuous camera.
+       Straight driving unless cfg.weave (lane changes only when the source reports them). No impact, no weapons, no people.
+       cfg: police 1|2 (default 1), traffic 0..3 (default 0), weave bool. */
+    const nPolice=Math.max(1,Math.min(2,cfg.police||1)),nCiv=Math.max(0,Math.min(3,cfg.traffic||0));
+    dust.material.depthTest=true;
+    const dot=document.createElement('canvas');dot.width=dot.height=64;{const g=dot.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#fff');r.addColorStop(.35,'rgba(255,255,255,.8)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);}
+    const tex=new THREE.CanvasTexture(dot),add={transparent:true,depthWrite:false,blending:THREE.AdditiveBlending};
+    const glow=(hex,s,op,parent)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,color:col(hex),opacity:op,...add}));m.scale.set(s,s,1);parent.add(m);return m;};
+    const pool=(hex,w,d,op,parent)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({map:tex,color:col(hex),opacity:op,...add}));m.rotation.x=-Math.PI/2;m.position.y=.02;parent.add(m);return m;};
+    const segs=(a,hex,op)=>new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(a,3)),new THREE.LineBasicMaterial({color:col(hex),opacity:op,...add}));
+    const solid=(o)=>{o.material.depthTest=true;return o;};
+    function vehicle(body,edge,police){const g=new THREE.Group();sc.add(g);
+      const shp=new THREE.Shape([[-2.2,.35],[-2.2,.75],[-1.95,.92],[-.95,1.02],[-.35,1.52],[.95,1.52],[1.55,1.08],[2.15,1.0],[2.2,.35]].map(p=>new THREE.Vector2(p[0],p[1])));
+      const eg=new THREE.ExtrudeGeometry(shp,{depth:1.8,bevelEnabled:false});eg.translate(0,0,-.9);eg.rotateY(-Math.PI/2);   /* front faces -z */
+      g.add(new THREE.Mesh(eg,new THREE.MeshBasicMaterial({color:col(body),polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1})));
+      g.add(new THREE.LineSegments(new THREE.EdgesGeometry(eg,20),new THREE.LineBasicMaterial({color:col(edge),...add})));
+      const P=eg.attributes.position,tris=[],acc=[];let tot=0;
+      for(let i=0;i<P.count;i+=3){const t=[0,1,2].map(j=>new THREE.Vector3().fromBufferAttribute(P,i+j));tot+=t[1].clone().sub(t[0]).cross(t[2].clone().sub(t[0])).length();tris.push(t);acc.push(tot);}
+      const b=builder(),k=col(edge);
+      for(let i=0;i<2600;i++){const q=R()*tot,[a,c,d]=tris[acc.findIndex(v=>v>=q)];let s=R(),t=R();if(s+t>1){s=1-s;t=1-t;}b.add(a.x+(c.x-a.x)*s+(d.x-a.x)*t,a.y+(c.y-a.y)*s+(d.y-a.y)*t,a.z+(c.z-a.z)*s+(d.z-a.z)*t,k);}
+      solid(b.done(.019,1.25,g));
+      const wheels=[];for(const x of [-.92,.92])for(const z of [-1.42,1.42]){const w=new THREE.Group();w.position.set(x,.4,z);g.add(w);const wb=builder(),wc=col('#dde6ff');
+        for(let i=0;i<200;i++){const a=R()*6.283;wb.add(0,Math.sin(a)*.4,Math.cos(a)*.4,wc);}
+        for(let s=0;s<5;s++){const a=s*1.2566;wb.line([0,0,0],[0,Math.sin(a)*.36,Math.cos(a)*.36],16,wc);}solid(wb.done(.018,1.6,w));wheels.push(w);}
+      for(const x of [-.65,.65]){glow('#ff1830',police?.26:.6,police?.6:.95,g).position.set(x,.82,2.24);glow('#dfe8ff',.42,.6,g).position.set(x,.7,-2.24);}
+      pool('#bfd0ff',2.6,7,.25,g).position.z=-5;
+      let bar=null;
+      if(police){const lb=new THREE.Mesh(new THREE.BoxGeometry(1.3,.12,.3),new THREE.MeshBasicMaterial({color:col('#cfe0ff')}));lb.position.set(0,1.6,.2);g.add(lb);
+        bar=[glow('#2f7bff',1.15,1,g),glow('#dfe8ff',.65,1,g),pool('#2f7bff',9,9,.3,g)];bar[0].position.set(-.45,1.68,.2);bar[1].position.set(.45,1.68,.2);}
+      else pool(edge,4,5,.22,g).position.z=2.4;
+      return {g,wheels,bar};}
+    const sus=vehicle('#4a0612','#ff2440',false);
+    const cops=Array.from({length:nPolice},()=>vehicle('#061434','#2f86ff',true));
+    const civs=Array.from({length:nCiv},()=>vehicle('#080a10','#7d8494',false));
+    /* street that scrolls toward the lens */
+    const SPAN=80,world=[],put=(o,x,z0)=>{sc.add(o);o.position.x=x;world.push([o,z0]);};
+    for(let i=0;i<20;i++)for(const x of [-2.1,2.1])put(segs([0,.01,-1,0,.01,1],'#aab4cc',.8),x,i*4);
+    for(const x of [-6.4,6.4])sc.add(segs([x,.01,-60,x,.01,30],'#5b6785',.7));
+    for(let i=0;i<13;i++)for(const s of [-1,1]){const w=3+R()*2,h=4+R()*9,bg=new THREE.BoxGeometry(w,h,4.4);bg.translate(0,h/2,0);const g=new THREE.Group();
+      g.add(new THREE.Mesh(bg,new THREE.MeshBasicMaterial({color:col('#02040a'),polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1})),new THREE.LineSegments(new THREE.EdgesGeometry(bg),new THREE.LineBasicMaterial({color:col('#51679f'),opacity:.95,...add})));
+      const wb=builder(),c1=col('#6f86bb'),c2=col('#ffc36b');for(let y=1;y<h-.5;y+=.75)for(let z=-1.8;z<2;z+=.7){const q=R();if(q<.22)for(let j=0;j<5;j++)wb.add(-s*(w/2+.02),y+R()*.18,z+R()*.18,q<.05?c2:c1);}
+      if(wb.p.length)solid(wb.done(.018,1.1,g));put(g,s*(8.2+w/2),i*6+(s>0?3:0));}
+    for(let i=0;i<7;i++)for(const s of [-1,1]){const g=new THREE.Group();g.add(segs([0,0,0,0,4.6,0,0,4.6,0,-s*1.1,4.6,0],'#56627f',.8));glow('#ffd39a',1.1,.7,g).position.set(-s*1.1,4.55,0);pool('#ffb866',4,4,.16,g).position.x=-s*1.4;put(g,s*7,i*11.4);}
+    /* swirling exhaust */
+    const cars=[sus,...cops],NS=700*cars.length,eb=builder(),ec=col('#8fa0c8'),seed=[];
+    for(let i=0;i<NS;i++){eb.add(0,-5,0,ec);seed.push([R(),R(),R(),R()]);}
+    const ex=solid(eb.done(.03,.95));
+    const sm=x=>{x=cl(x);return x*x*(3-2*x);},W_=cfg.weave?1:0;
+    const curve=(pts,k)=>new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))).getPoint(k);
+    const camP=[[2.4,3.4,17],[-8.6,3.4,11],[-10.5,6,2],[1.2,10,17]],lookP=[[0,.8,-3],[0,.8,-4.1],[0,.5,-3.8],[0,0,-4]];
+    upd=(u,dur)=>{const f=cl(u/dur),dist=u*24;
+      for(const [o,z0] of world)o.position.z=((z0+dist)%SPAN)-62;
+      const sx=t=>W_*(2.1*sm((t-.2)/.25)-2.1*sm((t-.65)/.25));
+      const place=(c,x,z,yaw)=>{c.g.position.set(x,Math.abs(Math.sin(u*23+z))*.018,z);c.g.rotation.y=yaw;for(const w of c.wheels)w.rotation.x=-u*34;};
+      place(sus,sx(f),-6.5-1.8*sm((f-.55)/.45)+.25*Math.sin(u*1.7),-(sx(f+.02)-sx(f))*1.2);
+      cops.forEach((c,i)=>{const lag=.1+i*.1,x=i?-4.2*(1-W_)+sx(f-lag):sx(f-lag);place(c,x,(i?7.4:1.4)-1.4*sm(f/.7),-(sx(f-lag+.02)-sx(f-lag))*1.2);
+        const on=Math.floor(u*7+i)%2;c.bar[0].material.opacity=on?1:.12;c.bar[1].material.opacity=on?.1:.95;c.bar[2].material.opacity=on?.34:.08;});
+      civs.forEach((c,i)=>place(c,[4.4,-4.4,4.4][i],[-18,-30,-40][i]+u*8,0));
+      const a=ex.geometry.attributes.position.array;
+      for(let i=0;i<NS;i++){const [p,q,r,s]=seed[i],k=cars[i%cars.length].g.position,age=(u*1.6+p)%1,z=k.z+2.2+age*5;
+        a[i*3]=k.x+(q<.5?-.75:.75)+Math.sin(z*2.1+u*5+s*6)*age*.4+(r-.5)*age*.6;a[i*3+1]=.12+age*age*.8*s+Math.cos(z*1.7-u*4+r*6)*age*.12;a[i*3+2]=z;}
+      ex.geometry.attributes.position.needsUpdate=true;
+      const k=.4*f+.6*io(f),p=curve(camP,k),l=curve(lookP,k);l.x+=.5*sus.g.position.x;
+      cam.position.set(p.x+Math.sin(u*31)*.012,p.y+Math.sin(u*27)*.01,p.z);cam.lookAt(l);cam.fov=50;
+      focus=cam.position.distanceTo(sus.g.position);
+      return [];};   /* the engine draws the illustration label */
+    off=130;
   }
   else if(cfg.scene=='dots'){
     /* data only, no people: one dot per case; the difference falls away (or appears) at the key moment */

@@ -132,3 +132,9 @@ Referans kod: `engine/reference/particle-chase/` (7 sn polis araç kovalamacası
 - Hareket: dönen tekerler, şerit değiştirme, kıvrılan egzoz parçacıkları, ışık izi.
 - Kamera: tek akışta alçak takip -> yana geçiş -> yükselip uzaklaşma. (Habere özel sahnelerdeki sert kesmeli kurgu yerine bu akış denenir.)
 - Etik kurallar aynen geçerli: gerçek haberde güzergâh, araç sayısı ve tipi yalnız kaynağa göre; çarpışma, silah, yaralanma yok; illüstrasyon etiketi zorunlu.
+
+## `chase` sahne tipi (5 Aralık 2026; yukarıdaki "henüz cinema.js tipi değildir" notunun yerini alır)
+`particles: {"kind":"cinema","scene":"chase","seed":2,"police":1,"traffic":0,"weave":false}`
+- Yalnız kaynakta araçlı kovalamaca/takip geçen haberde. `police` 1 veya 2, `traffic` 0–3, `weave: true` yalnız şerit değiştirme/zikzak bildirilmişse.
+- Araçlar genel çizimdir (tek sedan gövdesi); haber SUV, motosiklet vb. diyorsa bu tip uymaz, yeni gövde gerekir.
+- Çarpışma, silah, insan figürü yok; reşit olmayan karışmışsa `particles: null`. İllüstrasyon etiketini motor çizer.
