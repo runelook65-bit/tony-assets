@@ -122,3 +122,13 @@ Cicero'nun geri bildirimi: genel sahneler (`street`, `tower`, `dots`, `platform`
 - Hafta sonu metro için resmi kaynak: mta.info "MTA Weekender" yazısı (hat simgeleri metinde düşebiliyor; ikinci kaynakla eşleştir).
 - Yalnız parçacık sahnesi değişirse o kare aralığını yeniden render edip son kodlamada trim+concat ile yerleştirmek yeterli.
 - NWS MapClick adresini arama sonucundan al; elle yazılan koordinatlı adres izin istiyor ve zamansız oturumda takılıyor.
+
+## Standart parçacık sinematografisi (5 Aralık 2026, Cicero onayladı: bütün reels'lerde; yukarıdakilerle görünüm konusunda çelişirse bu geçerli)
+Referans kod: `engine/reference/particle-chase/` (7 sn polis araç kovalamacası). Henüz `cinema.js` tipi değildir; yeni sahneler bu dilde yazılır.
+- Nesne: koyu dolu gövde + parlak kenar çizgisi + yüzey parçacığı; şekil net okunur.
+- Renk: şüpheli kırmızı, polis mavi, siviller gri (mağdur beyaz).
+- Işık: toplamalı parlama, renkli zemin havuzu, far/stop/tepe lambası.
+- Çevre: gece sokağı, tel kafes binalar, sokak lambaları, akan şeritler, sis.
+- Hareket: dönen tekerler, şerit değiştirme, kıvrılan egzoz parçacıkları, ışık izi.
+- Kamera: tek akışta alçak takip -> yana geçiş -> yükselip uzaklaşma. (Habere özel sahnelerdeki sert kesmeli kurgu yerine bu akış denenir.)
+- Etik kurallar aynen geçerli: gerçek haberde güzergâh, araç sayısı ve tipi yalnız kaynağa göre; çarpışma, silah, yaralanma yok; illüstrasyon etiketi zorunlu.
