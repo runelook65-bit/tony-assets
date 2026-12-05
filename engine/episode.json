@@ -79,8 +79,12 @@
    },
    "particles": {
     "kind": "cinema",
-    "scene": "street",
-    "seed": 4
+    "scene": "crash",
+    "seed": 4,
+    "signs": [
+     "ROCKLAND AV",
+     "NEVADA AV"
+    ]
    },
    "cards": [
     {
@@ -134,9 +138,11 @@
    },
    "particles": {
     "kind": "cinema",
-    "scene": "tower",
+    "scene": "housing",
     "seed": 5,
-    "level": 0.55
+    "title": "NYCHA",
+    "month": "DEC",
+    "day": "31"
    },
    "cards": [
     {
@@ -190,13 +196,9 @@
    },
    "particles": {
     "kind": "cinema",
-    "scene": "dots",
+    "scene": "film",
     "seed": 6,
-    "from": 0,
-    "to": 998,
-    "unit": "FILM PERMIT",
-    "units": "FILM PERMITS",
-    "hit": 0.02
+    "board": "NYC"
    },
    "cards": [
     {
@@ -271,8 +273,10 @@
    },
    "particles": {
     "kind": "cinema",
-    "scene": "platform",
-    "seed": 9
+    "scene": "shuttle",
+    "seed": 9,
+    "line": "3",
+    "bus": "B99 SHUTTLE"
    },
    "cards": [
     {

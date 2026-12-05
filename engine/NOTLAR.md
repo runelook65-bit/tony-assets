@@ -104,6 +104,16 @@ Motoru indirirken `three/poses.bin` de indirilmeli. Yeniden üretmek için `scri
 - `hit` (0–1, isteğe bağlı, `dots` ve `ride`): dönüm anının sahne içindeki yeri.
 Olay anı, silah, yaralanma gösterilmez. Rol renkli polis / şüpheli / mağdur anlatımı gereken haberde eski `incident` türü kullanılır. Reşit olmayan karışmışsa `particles: null`.
 
+## Habere özel parçacık sahneleri ve yönetmen kurgusu (5 Aralık 2026, Cicero onayladı; varsayılan)
+Cicero'nun geri bildirimi: genel sahneler (`street`, `tower`, `dots`, `platform`) "haberden bağımsız" ve "yapay" duruyordu. Kural: **her parçacık sahnesi o haberin kendi nesnelerini, tabelalarını ve tarihlerini göstermeli** ve sahne başına 2–3 çekimlik yönetmen kurgusuyla anlatılmalı. Genel sahneler yalnız habere özel tip uymazsa yedek.
+- Yönetmen aracı `shots(u,dur,[{t,from,to,look,look2,off,focus,rack,fov}])` (cinema.js): `t` çekimin sahne içi başlangıcı (0–1), çekimler arası sert kesme, çekim başına tek hareket, hafif el kamerası titreşimi; `focus:[a,b]` + `rack` ile odak kaydırma (ön plandan konuya).
+- Kurgu kalıbı: geniş plan (mekân) → orta/alçak plan (konu, bulanık ön plan) → detay planı (tabela, tarih, yazı). Kısa sahnede (< 4 sn) 2 çekim.
+- Yardımcılar: `words(str,x,y,z,h,renk,gain)` noktalardan yazı (sokak adı, kurum adı, hat no, tarih); `rect`, `ring`, `disc`, `box`; `gain(obj,v)` ile yanıp sönme (sinyal, çakar).
+- Hazır tipler: `crash` (`signs:[sokak1,sokak2]`; kavşak, ıslak asfalt, sinyal, emniyet şeridi, uzakta kırmızı-mavi ışık; SUV ve motosiklet ayrı duruyor; araç tipi haberde geçene göre değiştirilir), `housing` (`title`, `month`, `day`; konut blokları, su depoları, koparılan takvim yaprağı), `film` (`board`; klaket kapanır, kamera rayı, boom, monitör), `shuttle` (`line`, `bus`; üstü çizili hat simgesi, "NO TRAINS", bariyerli metro girişi, yanaşan servis otobüsü).
+- Yeni haber türü için aynı dilde yeni tip yaz: haberin somut nesnesi + yeri + tarihi/sayısı. Olay anı, silah, yaralanma, yerde figür, kelepçe yok; araç yalnız haberde geçiyorsa; insan figürü anonim ve haber kişisini temsil etmez.
+- Kadraj: kullanılabilir bant kabaca karenin %27–%57'si (üstte manşet, altta kart ve altyazı). Konuyu bu banda sığdır; `off` artı değer görüntüyü yukarı, eksi aşağı kaydırır. Her çekimden en az bir test karesi al (`drv.js still`) ve manşet/kart çakışmasını kontrol et.
+- Render süresi değişmedi (iki paralel yarı ~6 dk).
+
 ## Dersler (5 Aralık 2026)
 - `dots` yükselen sayıda (from < to) noktalar amber, düşende kırmızı (cinema.js). Kamera biraz uzaklaştırıldı, etiket y 520: manşet ve kartla çakışmıyor. Sıfırdan dolan sayı için `from:0`, `hit:0.02` (yoksa sahne başta boş kalıyor).
 - Odometre `odoAt` kart `at` değerinden en çok 0,1 sn sonra olsun; yoksa kartta "000" bekliyor.
