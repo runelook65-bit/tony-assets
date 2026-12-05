@@ -57,6 +57,57 @@ return function build(cfg){
     b.line([-5.6,6.25,Z],[0,8.1,Z],600,k2,.03);b.line([0,8.1,Z],[5.6,6.25,Z],600,k2,.03);
     for(let s=0;s<4;s++)b.line([-5.9-s*.25,.9-s*.28,Z+s*.4],[5.9+s*.25,.9-s*.28,Z+s*.4],600,k,.02);
     b.done(.022,2.3);}
+  /* ---- detailed lit surfaces (5 Dec 2026): dense points sampled from real geometry with surface normals,
+     opaque with depth test, key/fill/rim/gloss lighting. Build the story's own object from boxes, extrusions, tori.
+     gloss: >=0 paint/glass/metal shine; -1 / -2 alternating beacons; -3 steady lamp. ---- */
+  const DVS=`attribute vec3 c,n;attribute float gl;uniform float uT,uMir,uTop;varying vec3 v;varying float a;
+void main(){vec4 w=modelMatrix*vec4(position,1.);vec3 N=normalize(mat3(modelMatrix)*n),V=normalize(cameraPosition-w.xyz);
+vec3 K=normalize(vec3(-.45,.75,.5)),F=normalize(vec3(.9,.2,-.35)),L2=normalize(vec3(.6,.35,.7)),Rf=reflect(-V,N);
+float dif=max(dot(N,K),0.),fr=pow(1.-max(dot(N,V),0.),3.),g=max(gl,0.),flip=step(.5,fract(uT*3.5));
+float sp=pow(max(dot(Rf,K),0.),30.)+.6*pow(max(dot(Rf,L2),0.),60.),strip=smoothstep(.1,0.,abs(Rf.y-.28))*.5+smoothstep(.06,0.,abs(Rf.y-.62))*.3;
+v=c*(.28+dif+.35*max(dot(N,F),0.))+g*(vec3(.8,.88,1.)*sp*.7+vec3(.28,.45,.85)*strip*(.35+fr)+vec3(.2,.38,.9)*fr*.5);
+v+=mix(vec3(1.,.05,.1),vec3(.1,.35,1.),flip)*uTop*smoothstep(1.,1.65,position.y)*max(N.y,0.)*.3;
+if(gl<-2.5)v=c*1.25;else if(gl<-1.5)v=c*(flip>.5?1.5:.18);else if(gl<-.5)v=c*(flip<.5?1.5:.18);
+v*=mix(.6,1.,smoothstep(0.,.6,position.y));
+a=1.;if(uMir>.5){w.y=-w.y;a=.06*(1.-smoothstep(0.,1.1,position.y));}
+vec4 mv=viewMatrix*w;gl_Position=projectionMatrix*mv;gl_PointSize=max(1.5,72./(-mv.z));}`;
+  const DFS=`varying vec3 v;varying float a;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(v*(1.-d*.35),a);}`;
+  function detail(){const P=[],C=[],N=[],G=[];const V=()=>new THREE.Vector3();
+    function add(geo,count,color,gloss=1,warp){geo=geo.index?geo.toNonIndexed():geo;const p=geo.attributes.position;
+      if(warp){for(let i=0;i<p.count;i++){const v=V().fromBufferAttribute(p,i);warp(v);p.setXYZ(i,v.x,v.y,v.z);}}
+      geo.computeVertexNormals();const nn=geo.attributes.normal,acc=[];let tot=0;
+      for(let i=0;i<p.count;i+=3){const a=V().fromBufferAttribute(p,i),b=V().fromBufferAttribute(p,i+1),c=V().fromBufferAttribute(p,i+2);tot+=b.sub(a).cross(c.sub(a)).length();acc.push(tot);}
+      for(let k=0;k<count;k++){const q=R()*tot;let lo=0,hi=acc.length-1;while(lo<hi){const m=(lo+hi)>>1;if(acc[m]<q)lo=m+1;else hi=m;}
+        let u=R(),v=R();if(u+v>1){u=1-u;v=1-v;}const pt=V(),n=V();[1-u-v,u,v].forEach((f,j)=>{pt.addScaledVector(V().fromBufferAttribute(p,lo*3+j),f);n.addScaledVector(V().fromBufferAttribute(nn,lo*3+j),f);});n.normalize();
+        P.push(pt.x,pt.y,pt.z);N.push(n.x,n.y,n.z);C.push(...(typeof color==='function'?color(pt):color));G.push(gloss);}}
+    function done(parent,{mirror=true,top=0}={}){const g=new THREE.BufferGeometry();
+      for(const [nm,arr,k] of [['position',P,3],['c',C,3],['n',N,3],['gl',G,1]])g.setAttribute(nm,new THREE.Float32BufferAttribute(arr,k));
+      for(const m of mirror?[0,1]:[0]){const mat=new THREE.ShaderMaterial({uniforms:{uT:shared.uT,uMir:{value:m},uTop:{value:top}},vertexShader:DVS,fragmentShader:DFS,
+          transparent:!!m,depthWrite:!m,blending:m?THREE.AdditiveBlending:THREE.NormalBlending});
+        const o=new THREE.Points(g,mat);o.frustumCulled=false;parent.add(o);}}
+    return {add,done};}
+  /* sedan built from its side profile (front +z): paint, glass, doors, wheels, lamps, optional police bar */
+  function sedan(parent,{paint,panel=null,police=false,dense=1}){
+    const side=(draw,width,bevel)=>{const s=new THREE.Shape();draw(s);const e=new THREE.ExtrudeGeometry(s,{depth:width-2*bevel,bevelEnabled:true,bevelSize:bevel,bevelThickness:bevel,bevelOffset:-bevel,bevelSegments:6,curveSegments:24});
+      e.translate(0,0,-(width-2*bevel)/2);e.rotateY(-Math.PI/2);return e;};
+    const WB=1.45,body=detail(),n=x=>Math.round(x*dense),GLASS=[.015,.03,.06];
+    body.add(side(s=>{s.moveTo(-2.35,.42);s.lineTo(-2.38,.78);s.quadraticCurveTo(-2.34,1,-2.05,1.02);s.lineTo(-1.2,1.05);s.lineTo(.95,1.03);s.quadraticCurveTo(1.9,.98,2.28,.82);s.quadraticCurveTo(2.42,.66,2.36,.36);
+      s.lineTo(WB+.47,.34);s.absarc(WB,.34,.47,0,Math.PI,false);s.lineTo(-WB+.47,.34);s.absarc(-WB,.34,.47,0,Math.PI,false);s.lineTo(-2.35,.42);},1.9,.17),n(60000),
+      p=>panel&&p.y>.55&&p.y<1.04&&p.z>-1&&p.z<.9&&Math.abs(p.x)>.8?panel:paint);
+    body.add(side(s=>{s.moveTo(-1.45,1);s.quadraticCurveTo(-1,1.5,-.65,1.58);s.quadraticCurveTo(0,1.66,.42,1.56);s.quadraticCurveTo(.8,1.35,1.18,1);s.lineTo(-1.45,1);},1.74,.12),n(30000),
+      p=>(Math.abs(p.x)>.62&&p.y<1.52&&p.y>1.07&&p.z>-1.12&&p.z<.9&&Math.abs(p.z+.12)>.055)||(p.y>1.1&&p.y<1.54&&Math.abs(p.x)<.64&&(p.z>.45||p.z<-.7))?GLASS:paint,
+      1.4,v=>{v.x*=1-.2*cl((v.y-1.02)/.6);});
+    const box=(w,h,d,x,y,z,col_,gl,count)=>{const b=new THREE.BoxGeometry(w,h,d);b.translate(x,y,z);body.add(b,n(count),col_,gl);};
+    if(police){box(1.25,.07,.34,0,1.67,-.1,[.1,.1,.13],1,400);box(.55,.13,.28,-.33,1.75,-.1,[1,.06,.1],-1,1100);box(.55,.13,.28,.33,1.75,-.1,[.15,.4,1],-2,1100);}
+    for(const x of [-.66,.66]){box(.34,.12,.05,x,.76,2.37,[1,.96,.82],-3,500);box(.34,.13,.05,x,.82,-2.38,[1,.05,.08],-3,500);}
+    box(.75,.17,.05,0,.6,2.38,[.02,.02,.03],.4,350);for(const x of [-.98,.98])box(.16,.11,.2,x,1.12,.82,paint,1,220);
+    body.done(parent,{top:police?1:0});
+    const wheels=[];for(const x of [-.86,.86])for(const z of [-WB,WB]){const w=new THREE.Group();w.position.set(x,.41,z);parent.add(w);const d=detail();
+      const t=new THREE.TorusGeometry(.3,.11,14,48);t.rotateY(Math.PI/2);d.add(t,n(2600),[.035,.037,.045],.25);
+      const rim=new THREE.RingGeometry(.05,.22,48,4);rim.rotateY(Math.sign(x)*Math.PI/2);rim.translate(Math.sign(x)*.115,0,0);
+      d.add(rim,n(1300),p=>{const a=Math.atan2(p.y,p.z),r=Math.hypot(p.y,p.z);return r>.18||r<.08||Math.cos(a*5)>.55?[.75,.79,.86]:[.04,.04,.05];},2);
+      d.done(w,{mirror:false});wheels.push(w);}
+    return wheels;}
   /* ---- story-specific scenes ---- */
   /* lettering made of points, so signs belong to the particle world */
   function words(str,x,y,z,h,hex,gain=1.5,parent=sc,step=1){
@@ -264,29 +315,17 @@ return function build(cfg){
     const pool=(hex,w,d,op,parent)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({map:tex,color:col(hex),opacity:op,...add}));m.rotation.x=-Math.PI/2;m.position.y=.02;parent.add(m);return m;};
     const segs=(a,hex,op)=>new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(a,3)),new THREE.LineBasicMaterial({color:col(hex),opacity:op,...add}));
     const solid=(o)=>{o.material.depthTest=true;return o;};
-    function vehicle(body,edge,police){const g=new THREE.Group();sc.add(g);
-      const shp=new THREE.Shape([[-2.2,.35],[-2.2,.75],[-1.95,.92],[-.95,1.02],[-.35,1.52],[.95,1.52],[1.55,1.08],[2.15,1.0],[2.2,.35]].map(p=>new THREE.Vector2(p[0],p[1])));
-      const eg=new THREE.ExtrudeGeometry(shp,{depth:1.8,bevelEnabled:false});eg.translate(0,0,-.9);eg.rotateY(-Math.PI/2);   /* front faces -z */
-      g.add(new THREE.Mesh(eg,new THREE.MeshBasicMaterial({color:col(body),polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1})));
-      g.add(new THREE.LineSegments(new THREE.EdgesGeometry(eg,20),new THREE.LineBasicMaterial({color:col(edge),...add})));
-      const P=eg.attributes.position,tris=[],acc=[];let tot=0;
-      for(let i=0;i<P.count;i+=3){const t=[0,1,2].map(j=>new THREE.Vector3().fromBufferAttribute(P,i+j));tot+=t[1].clone().sub(t[0]).cross(t[2].clone().sub(t[0])).length();tris.push(t);acc.push(tot);}
-      const b=builder(),k=col(edge);
-      for(let i=0;i<2600;i++){const q=R()*tot,[a,c,d]=tris[acc.findIndex(v=>v>=q)];let s=R(),t=R();if(s+t>1){s=1-s;t=1-t;}b.add(a.x+(c.x-a.x)*s+(d.x-a.x)*t,a.y+(c.y-a.y)*s+(d.y-a.y)*t,a.z+(c.z-a.z)*s+(d.z-a.z)*t,k);}
-      solid(b.done(.019,1.25,g));
-      const wheels=[];for(const x of [-.92,.92])for(const z of [-1.42,1.42]){const w=new THREE.Group();w.position.set(x,.4,z);g.add(w);const wb=builder(),wc=col('#dde6ff');
-        for(let i=0;i<200;i++){const a=R()*6.283;wb.add(0,Math.sin(a)*.4,Math.cos(a)*.4,wc);}
-        for(let s=0;s<5;s++){const a=s*1.2566;wb.line([0,0,0],[0,Math.sin(a)*.36,Math.cos(a)*.36],16,wc);}solid(wb.done(.018,1.6,w));wheels.push(w);}
-      for(const x of [-.65,.65]){glow('#ff1830',police?.26:.6,police?.6:.95,g).position.set(x,.82,2.24);glow('#dfe8ff',.42,.6,g).position.set(x,.7,-2.24);}
+    function vehicle(paint,police,dense,light){const g=new THREE.Group();sc.add(g);const car=new THREE.Group();car.rotation.y=Math.PI;g.add(car);   /* front faces -z */
+      const wheels=sedan(car,{paint,police,dense,panel:police?[.85,.88,.95]:null});
+      for(const x of [-.66,.66]){glow('#ff1830',police?.26:.55,police?.5:.8,g).position.set(x,.82,2.5);glow('#dfe8ff',.42,.6,g).position.set(x,.76,-2.5);}
       pool('#bfd0ff',2.6,7,.25,g).position.z=-5;
       let bar=null;
-      if(police){const lb=new THREE.Mesh(new THREE.BoxGeometry(1.3,.12,.3),new THREE.MeshBasicMaterial({color:col('#cfe0ff')}));lb.position.set(0,1.6,.2);g.add(lb);
-        bar=[glow('#2f7bff',1.15,1,g),glow('#dfe8ff',.65,1,g),pool('#2f7bff',9,9,.3,g)];bar[0].position.set(-.45,1.68,.2);bar[1].position.set(.45,1.68,.2);}
-      else pool(edge,4,5,.22,g).position.z=2.4;
+      if(police){bar=[glow('#2f7bff',1,1,g),glow('#ff2a3a',.8,1,g),pool('#2f7bff',9,9,.3,g)];bar[0].position.set(-.33,1.84,.1);bar[1].position.set(.33,1.84,.1);}
+      else pool(light,4,5,.22,g).position.z=2.4;
       return {g,wheels,bar};}
-    const sus=vehicle('#4a0612','#ff2440',false);
-    const cops=Array.from({length:nPolice},()=>vehicle('#061434','#2f86ff',true));
-    const civs=Array.from({length:nCiv},()=>vehicle('#080a10','#7d8494',false));
+    const sus=vehicle([.46,.02,.055],false,1,'#ff2440');
+    const cops=Array.from({length:nPolice},()=>vehicle([.05,.16,.55],true,1,'#2f86ff'));
+    const civs=Array.from({length:nCiv},()=>vehicle([.17,.19,.25],false,.35,'#7d8494'));
     /* street that scrolls toward the lens */
     const SPAN=80,world=[],put=(o,x,z0)=>{sc.add(o);o.position.x=x;world.push([o,z0]);};
     for(let i=0;i<20;i++)for(const x of [-2.1,2.1])put(segs([0,.01,-1,0,.01,1],'#aab4cc',.8),x,i*4);
@@ -306,10 +345,10 @@ return function build(cfg){
     upd=(u,dur)=>{const f=cl(u/dur),dist=u*24;
       for(const [o,z0] of world)o.position.z=((z0+dist)%SPAN)-62;
       const sx=t=>W_*(2.1*sm((t-.2)/.25)-2.1*sm((t-.65)/.25));
-      const place=(c,x,z,yaw)=>{c.g.position.set(x,Math.abs(Math.sin(u*23+z))*.018,z);c.g.rotation.y=yaw;for(const w of c.wheels)w.rotation.x=-u*34;};
+      const place=(c,x,z,yaw)=>{c.g.position.set(x,Math.abs(Math.sin(u*23+z))*.018,z);c.g.rotation.y=yaw;for(const w of c.wheels)w.rotation.x=u*34;};
       place(sus,sx(f),-6.5-1.8*sm((f-.55)/.45)+.25*Math.sin(u*1.7),-(sx(f+.02)-sx(f))*1.2);
       cops.forEach((c,i)=>{const lag=.1+i*.1,x=i?-4.2*(1-W_)+sx(f-lag):sx(f-lag);place(c,x,(i?7.4:1.4)-1.4*sm(f/.7),-(sx(f-lag+.02)-sx(f-lag))*1.2);
-        const on=Math.floor(u*7+i)%2;c.bar[0].material.opacity=on?1:.12;c.bar[1].material.opacity=on?.1:.95;c.bar[2].material.opacity=on?.34:.08;});
+        const on=Math.floor(u*7+i)%2;const fl=Math.floor(u*3.5*2)%2;c.bar[0].material.opacity=fl?.9:.1;c.bar[1].material.opacity=fl?.1:.8;c.bar[2].material.opacity=on?.34:.08;});
       civs.forEach((c,i)=>place(c,[4.4,-4.4,4.4][i],[-18,-30,-40][i]+u*8,0));
       const a=ex.geometry.attributes.position.array;
       for(let i=0;i<NS;i++){const [p,q,r,s]=seed[i],k=cars[i%cars.length].g.position,age=(u*1.6+p)%1,z=k.z+2.2+age*5;

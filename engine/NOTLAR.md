@@ -138,3 +138,10 @@ Referans kod: `engine/reference/particle-chase/` (7 sn polis araç kovalamacası
 - Yalnız kaynakta araçlı kovalamaca/takip geçen haberde. `police` 1 veya 2, `traffic` 0–3, `weave: true` yalnız şerit değiştirme/zikzak bildirilmişse.
 - Araçlar genel çizimdir (tek sedan gövdesi); haber SUV, motosiklet vb. diyorsa bu tip uymaz, yeni gövde gerekir.
 - Çarpışma, silah, insan figürü yok; reşit olmayan karışmışsa `particles: null`. İllüstrasyon etiketini motor çizer.
+
+## Detay seviyesi (5 Aralık 2026, Cicero istedi: her reels videosunda, konuya göre; sade çizim kurallarının yerine geçer)
+- Her sahnenin ana nesnesi habere özel kurulur: `cinema.js` içinde `detail()` (`add(geometri, noktaSayısı, renk, parlaklık)` → `done(grup)`). Örnek: `sedan()`.
+- Ana nesne başına yaklaşık 100 bin nokta; arka plan sade kalır. Işık, arka nokta gizleme ve hafif zemin yansıması yardımcıdan gelir.
+- Şu an yalnız `chase` bu seviyede. `crash`, `housing`, `film`, `shuttle`, `ride` ve diğerleri eski çizimde: haberde kullanılacaksa ana nesnesini `detail()` ile yeniden kur ve test karesi al.
+- İnsan figürleri bu yöntemle henüz denenmedi.
+- Nesne bu seviyede kurulamadıysa teslim mesajında açıkça söyle.
