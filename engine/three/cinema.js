@@ -69,7 +69,7 @@ return function build(cfg){
     const cols=Math.ceil(Math.sqrt(nTop*.92)),rows=Math.ceil(nTop/cols),sp=Math.min(2.2/cols,2.1/rows);
     const order=Array.from({length:nTop},(_,i)=>i);for(let i=nTop-1;i>0;i--){const j=Math.floor(R()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
     const moving=new Set(order.slice(0,nTop-nLow));
-    const keep=builder(),move=builder(),w=col('#dfe9ff'),red=col('#ff3048'),seeds=[];
+    const keep=builder(),move=builder(),w=col('#dfe9ff'),red=col(falling?'#ff3048':'#ffb52e'),seeds=[];
     for(let i=0;i<nTop;i++){const x=(i%cols-(cols-1)/2)*sp,y=2.35-Math.floor(i/cols)*sp,z=-.14*x*x;const isM=moving.has(i),b=isM?move:keep,rr=R();
       for(let j=0;j<16;j++){b.add(x+(R()-.5)*sp*.5,y+(R()-.5)*sp*.5,z+(R()-.5)*.02,isM?red:w);if(isM)seeds.push(rr);}}
     const kp=keep.done(.017,1.25),mv=move.done(.019,1.5),base=Float32Array.from(move.p);
@@ -79,9 +79,9 @@ return function build(cfg){
       for(let v=0;v<seeds.length;v++){const p=cl(q*1.8-seeds[v]*.8),s=falling?p*p:(1-p)*(1-p);
         a[v*3]=base[v*3]+Math.sin(seeds[v]*40)*.35*s;a[v*3+1]=base[v*3+1]-2.6*s;a[v*3+2]=base[v*3+2]+(.2+seeds[v]*.9)*s;}
       att.needsUpdate=true;mv.material.uniforms.uGain.value=1.6*(falling?1-.8*cl(q*1.15-.15):cl(q*1.6));
-      shoot(io(u/dur),0,1.2,0,[.9,-.1,8.5],[.15,-.2,7.5]);
-      return [{s:per>1?`EACH DOT ≈ ${per} ${cfg.units||'CASES'}`:`EACH DOT = 1 ${cfg.unit||'CASE'}`,y:545,a:cl((u-.4)/.4)}];};
-    off=62;
+      shoot(io(u/dur),0,1.2,0,[.9,-.1,9.3],[.15,-.2,8.6]);
+      return [{s:per>1?`EACH DOT ≈ ${per} ${cfg.units||'CASES'}`:`EACH DOT = 1 ${cfg.unit||'CASE'}`,y:520,a:cl((u-.4)/.4)}];};
+    off=90;
   }
   else if(cfg.scene=='tower'){
     /* a tower whose floors light up toward the record line */

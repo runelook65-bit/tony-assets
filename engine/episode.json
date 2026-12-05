@@ -1,63 +1,63 @@
 {
- "date": "2026-12-04",
+ "date": "2026-12-05",
  "intro": {
   "frames": 125,
-  "dateLine": "FRIDAY · DECEMBER 4, 2026",
-  "agenda": "SAFETY · E-BIKES · OFFICES · SUBWAY · WEATHER",
+  "dateLine": "SATURDAY · DECEMBER 5, 2026",
+  "agenda": "CRASH · NYCHA · FILM · 3 TRAIN · WEATHER",
   "question": "What happened in New York today?"
  },
  "voice": {
   "introAt": 0.6,
-  "end": 55.248
+  "end": 58.392
  },
  "scenes": [
   {
    "id": "s1",
-   "frames": 237,
-   "voStart": 1.86
+   "frames": 418,
+   "voStart": 1.837
   },
   {
    "id": "s2",
-   "frames": 294,
-   "voStart": 9.43
+   "frames": 297,
+   "voStart": 15.541
   },
   {
    "id": "s3",
-   "frames": 293,
-   "voStart": 18.86
+   "frames": 303,
+   "voStart": 25.072
   },
   {
    "id": "s4",
-   "frames": 387,
-   "voStart": 28.27
+   "frames": 314,
+   "voStart": 34.928
   },
   {
    "id": "s5",
    "frames": 195,
-   "voStart": 40.76
+   "voStart": 45.187
   },
   {
    "id": "s6",
-   "frames": 150,
-   "voStart": 50.47
+   "frames": 182,
+   "voStart": 51.579
   },
   {
    "id": "s7",
    "frames": 84,
-   "voStart": 51.92
+   "voStart": 57.301
   }
  ],
  "stories": {
   "s1": {
-   "kicker": "SAFETY · NYPD DATA",
+   "kicker": "CRASH · POLICE",
    "headline": [
-    "SHOOTINGS HIT",
-    "A RECORD LOW"
+    "OFF-DUTY OFFICER",
+    "KILLED IN CRASH"
    ],
    "accent": "red",
-   "borough": "Bronx",
-   "lon": -73.9238,
-   "lat": 40.8264,
+   "borough": "Staten Island",
+   "lon": -74.127493,
+   "lat": 40.579796,
    "mapBox": 4500,
    "cy": 720,
    "aerial": {
@@ -74,54 +74,45 @@
     "move": "diag"
    },
    "overlay": {
-    "type": "borough",
-    "line1": "THE BRONX · BOROUGH-WIDE DATA",
-    "line2": "VIEW NEAR E 161 ST · NOT A CRIME SCENE"
+    "type": "ring",
+    "label": "NEAR ROCKLAND AV & NEVADA AV"
    },
    "particles": {
     "kind": "cinema",
-    "scene": "dots",
-    "seed": 4,
-    "from": 653,
-    "to": 584,
-    "unit": "SHOOTING INCIDENT",
-    "units": "SHOOTING INCIDENTS"
+    "scene": "street",
+    "seed": 4
    },
    "cards": [
     {
-     "type": "number",
+     "type": "lines",
      "y": 955,
-     "h": 140,
-     "at": 3.3,
-     "odoAt": 3.5,
-     "label": "SHOOTING INCIDENTS · JAN–NOV 2026",
-     "value": "584",
-     "big": "↓ 10.6%  vs 653 in 2025",
-     "bigSize": 36,
-     "small": "NYPD · PRELIMINARY · RECORD LOW",
-     "smallSize": 22
+     "h": 132,
+     "at": 2.0,
+     "label": "RICHMONDTOWN · EARLY FRIDAY",
+     "main": "SUV struck officer's motorcycle",
+     "sub": "Police account · reported by ABC7"
     },
     {
      "type": "lines",
      "y": 1105,
      "h": 132,
-     "at": 5.9,
-     "label": "BOROUGH-WIDE · MAJOR CRIME",
-     "main": "The Bronx: down 10.5%",
-     "sub": "Largest borough decline · NYPD, Jan–Nov vs 2025"
+     "at": 9.08,
+     "label": "DRIVER · RETIRED FIREFIGHTER",
+     "main": "Charged, incl. drunk driving",
+     "sub": "Charges are allegations · ABC7, SILive"
     }
    ]
   },
   "s2": {
-   "kicker": "CITY HALL",
+   "kicker": "HOUSING",
    "headline": [
-    "COUNCIL VOTES TO",
-    "BAN FASTEST E-BIKES"
+    "NYCHA CHIEF",
+    "IS STEPPING DOWN"
    ],
    "accent": "red",
    "borough": "Manhattan",
-   "lon": -74.00593,
-   "lat": 40.71274,
+   "lon": -74.010605,
+   "lat": 40.712727,
    "mapBox": 4500,
    "cy": 720,
    "aerial": {
@@ -132,52 +123,52 @@
     ],
     "vend": 700,
     "open": 1.7,
-    "full": 3.2,
+    "full": 3.1,
     "ring": 125,
-    "tcut": 5.6,
+    "tcut": 99,
     "move": "turn"
    },
    "overlay": {
     "type": "ring",
-    "label": "NEAR CITY HALL PARK"
+    "label": "NYCHA HQ AREA · CHURCH ST"
    },
    "particles": {
     "kind": "cinema",
-    "scene": "ride",
+    "scene": "tower",
     "seed": 5,
-    "backdrop": "civic"
+    "level": 0.55
    },
    "cards": [
     {
      "type": "lines",
      "y": 960,
      "h": 132,
-     "at": 2.9,
-     "label": "CLASS 3 E-BIKES · UP TO 25 MPH",
-     "main": "Sales and rentals end after 1 year",
-     "sub": "Street use phased out later · NYC Council, Dec. 3"
+     "at": 2.0,
+     "label": "NYC HOUSING AUTHORITY",
+     "main": "CEO leaves after Dec. 31",
+     "sub": "Lisa Bova-Hiatt · announced Friday"
     },
     {
      "type": "lines",
-     "y": 1104,
+     "y": 1105,
      "h": 132,
-     "at": 5.9,
-     "label": "NEXT STEP",
-     "main": "The bills go to the mayor",
-     "sub": "Delivery workers rallied at City Hall · ABC7, FOX 5"
+     "at": 7.43,
+     "label": "UP NEXT · INTERIM CEO",
+     "main": "The chief financial officer",
+     "sub": "Annika Lescott-Martinez · permanent search ahead"
     }
    ]
   },
   "s3": {
-   "kicker": "ECONOMY",
+   "kicker": "ECONOMY · FILM",
    "headline": [
-    "OFFICE ASKING RENT",
-    "NEARS A RECORD"
+    "CITY WANTS MORE",
+    "FILM SHOOTS"
    ],
    "accent": "amber",
-   "borough": "Manhattan",
-   "lon": -74.0119,
-   "lat": 40.7108,
+   "borough": "Queens",
+   "lon": -73.92428,
+   "lat": 40.75721,
    "mapBox": 4500,
    "cy": 720,
    "aerial": {
@@ -187,91 +178,95 @@
      900
     ],
     "vend": 720,
-    "open": 1.8,
-    "full": 3.3,
+    "open": 1.7,
+    "full": 3.1,
     "ring": 125,
     "tcut": 99,
     "move": "reveal"
    },
    "overlay": {
     "type": "ring",
-    "label": "WORLD TRADE CENTER AREA"
+    "label": "KAUFMAN ASTORIA STUDIOS AREA"
    },
    "particles": {
     "kind": "cinema",
-    "scene": "tower",
+    "scene": "dots",
     "seed": 6,
-    "level": 0.96
+    "from": 0,
+    "to": 998,
+    "unit": "FILM PERMIT",
+    "units": "FILM PERMITS",
+    "hit": 0.02
    },
    "cards": [
+    {
+     "type": "lines",
+     "y": 955,
+     "h": 132,
+     "at": 2.0,
+     "label": "NEW PLAN · 'OPEN FOR PRODUCTION'",
+     "main": "$3M filmmaker fund",
+     "sub": "Made in NY fund · launches in 2027"
+    },
     {
      "type": "number",
      "y": 955,
      "h": 140,
-     "at": 3.0,
-     "odoAt": 3.3,
-     "label": "MANHATTAN AVG. ASKING RENT · NOVEMBER",
-     "value": "$79.94",
-     "big": "per sq. ft. · offices",
-     "bigSize": 32,
-     "small": "COLLIERS",
-     "smallSize": 23
-    },
-    {
-     "type": "lines",
-     "y": 1105,
-     "h": 132,
-     "at": 6.2,
-     "label": "LOWER MANHATTAN",
-     "main": "44.2% of November leasing",
-     "sub": "Colliers · reported by Commercial Observer"
+     "at": 6.32,
+     "odoAt": 6.42,
+     "label": "FILM PERMITS · OCTOBER",
+     "value": "998",
+     "big": "for 255 projects",
+     "bigSize": 36,
+     "small": "CITY DATA · amNY, 6sqft",
+     "smallSize": 22
     }
    ]
   },
   "s4": {
-   "kicker": "TRANSIT",
+   "kicker": "TRANSIT · MTA",
    "headline": [
-    "WEEKEND SUBWAY",
-    "CHANGES"
+    "NO 3 TRAINS ON",
+    "PART OF THE LINE"
    ],
    "accent": "amber",
-   "borough": "Manhattan",
-   "lon": -73.93,
-   "lat": 40.8545,
+   "borough": "Brooklyn",
+   "lon": -73.908511,
+   "lat": 40.667566,
    "mapBox": 7000,
    "cy": 780,
    "aerial": {
     "widths": [
      16000,
-     8600,
-     5400
+     9000,
+     6400
     ],
     "vend": 5600,
-    "open": 1.8,
-    "full": 3.3,
-    "ring": 0,
-    "tcut": 9.5,
+    "open": 1.7,
+    "full": 3.1,
+    "ring": 125,
+    "tcut": 99,
     "move": "along"
    },
    "overlay": {
     "type": "line",
     "ends": [
      {
-      "label": "168 ST",
-      "lon": -73.939561,
-      "lat": 40.840719,
-      "east": -805,
-      "north": -1534
+      "label": "UTICA AV",
+      "lon": -73.932942,
+      "lat": 40.668897,
+      "east": -2063,
+      "north": 148
      },
      {
-      "label": "207 ST",
-      "lon": -73.919899,
-      "lat": 40.868072,
-      "east": 850,
-      "north": 1511
+      "label": "NEW LOTS AV",
+      "lon": -73.884079,
+      "lat": 40.666235,
+      "east": 2063,
+      "north": -148
      }
     ],
-    "line1": "UPPER MANHATTAN",
+    "line1": "EAST BROOKLYN",
     "line2": "STRAIGHT LINE · APPROXIMATE"
    },
    "particles": {
@@ -281,40 +276,22 @@
    },
    "cards": [
     {
-     "type": "rotate",
+     "type": "lines",
      "y": 1112,
-     "h": 126,
-     "at": 0.5,
-     "steps": [
-      {
-       "until": 2.8,
-       "label": "TODAY · NYC DOT",
-       "main": "Gridlock Alert Day",
-       "sub": "Walk, bike or take transit if you can",
-       "mainSize": 38
-      },
-      {
-       "until": 5.1,
-       "label": "SATURDAY + SUNDAY · MTA PLANNED WORK",
-       "main": "No C trains all weekend",
-       "sub": "A runs local 168 St–Canal St · check before you go",
-       "mainSize": 38
-      },
-      {
-       "until": 11.3,
-       "label": "FRI 11:45 PM – MON 5 AM",
-       "main": "No A trains: 168 St–207 St",
-       "sub": "Reported by PIX11 · MTA planned work",
-       "mainSize": 38
-      },
-      {
-       "until": null,
-       "label": "REPLACEMENT SERVICE",
-       "main": "Free shuttle buses",
-       "sub": "Check mta.info before you travel",
-       "mainSize": 38
-      }
-     ]
+     "h": 132,
+     "at": 2.0,
+     "label": "SAT 6:30 AM – SUN 10 PM",
+     "main": "No 3: Utica Av–New Lots Av",
+     "sub": "MTA: urgent repairs · after Friday's Junius St fire"
+    },
+    {
+     "type": "lines",
+     "y": 1112,
+     "h": 132,
+     "at": 7.66,
+     "label": "FREE REPLACEMENT",
+     "main": "B99 shuttle buses",
+     "sub": "Check mta.info before you travel"
     }
    ]
   }
@@ -322,43 +299,43 @@
  "weather": {
   "kicker": "WEATHER · FORECAST",
   "headline": [
-   "RAIN TONIGHT,",
-   "MILD SATURDAY"
+   "MILD TODAY,",
+   "RAIN SUNDAY NIGHT"
   ],
   "accent": "amber",
   "badge": "FORECAST · NWS",
-  "source": "NWS NEW YORK · CENTRAL PARK · ISSUED THU 5:06 PM ET",
+  "source": "NWS NEW YORK · CENTRAL PARK · ISSUED FRI 1:22 PM ET",
   "rain": {
-   "from": 2.7,
+   "from": 4.52,
    "fade": 6.5
   },
   "columns": [
    {
     "label": "TODAY",
-    "value": "57°",
-    "note": "Partly sunny",
-    "at": 0.5,
+    "value": "66°",
+    "note": "Gradual clearing",
+    "at": 0.4,
+    "accent": "amber",
+    "color": "amber",
+    "size": 132
+   },
+   {
+    "label": "SUNDAY",
+    "value": "53°",
+    "note": "Clouds increase",
+    "at": 2.76,
     "accent": "white",
     "color": "white",
     "size": 132
    },
    {
-    "label": "TONIGHT",
+    "label": "SUN NIGHT",
     "value": "RAIN",
-    "note": "After 10 PM · 100%",
-    "at": 2.8,
+    "note": "Into Monday",
+    "at": 4.52,
     "accent": "#6f9fe0",
     "color": "#8fc0ff",
     "size": 104
-   },
-   {
-    "label": "SATURDAY",
-    "value": "65°",
-    "note": "Cloudy, then sunny",
-    "at": 4.3,
-    "accent": "amber",
-    "color": "amber",
-    "size": 132
    }
   ],
   "chips": []
@@ -388,526 +365,587 @@
    "s1",
    "s7"
   ],
-  "extraThuds": [
-   [
-    "s2",
-    5.6
-   ],
-   [
-    "s4",
-    9.5
-   ]
-  ],
+  "extraThuds": [],
   "clicks": [
    [
-    "s1",
-    3.5
-   ],
-   [
     "s3",
-    3.3
+    6.42
    ]
   ]
  },
  "captions": {
   "s1": [
    [
-    2,
-    "The"
+    1.99,
+    "Staten"
    ],
    [
-    2.16,
+    2.373,
+    "Island."
+   ],
+   "|",
+   [
+    3.215,
+    "Police"
+   ],
+   [
+    3.598,
+    "say"
+   ],
+   [
+    3.866,
+    "an"
+   ],
+   [
+    4.057,
+    "SUV",
+    1
+   ],
+   "|",
+   [
+    4.746,
+    "struck"
+   ],
+   [
+    5.053,
+    "an"
+   ],
+   [
+    5.282,
+    "off-duty",
+    1
+   ],
+   "|",
+   [
+    5.895,
     "NYPD"
    ],
    [
-    2.96,
-    "says"
+    6.66,
+    "officer's"
+   ],
+   [
+    7.12,
+    "motorcycle",
+    1
    ],
    "|",
    [
-    3.28,
-    "shootings"
+    7.885,
+    "early"
    ],
    [
-    3.76,
-    "hit"
+    8.268,
+    "Friday."
+   ],
+   "|",
+   [
+    9.187,
+    "The"
    ],
    [
-    3.92,
+    9.34,
+    "officer"
+   ],
+   [
+    9.799,
+    "died.",
+    1
+   ],
+   "|",
+   [
+    10.641,
+    "The"
+   ],
+   [
+    10.947,
+    "driver,"
+   ],
+   [
+    11.368,
     "a"
    ],
    [
-    4.08,
-    "record",
-    1
+    11.483,
+    "retired"
    ],
    [
-    4.48,
-    "low:",
+    11.943,
+    "firefighter,"
+   ],
+   "|",
+   [
+    12.785,
+    "is"
+   ],
+   [
+    12.938,
+    "charged,",
     1
    ],
    "|",
    [
-    5.36,
-    "584",
+    13.895,
+    "including"
+   ],
+   [
+    14.239,
+    "with"
+   ],
+   [
+    14.392,
+    "drunk",
     1
    ],
    [
-    6.64,
-    "through"
-   ],
-   [
-    7.04,
-    "November,"
-   ],
-   "|",
-   [
-    7.68,
-    "down"
-   ],
-   [
-    8,
-    "more"
-   ],
-   [
-    8.16,
-    "than"
-   ],
-   [
-    8.4,
-    "10%.",
+    14.699,
+    "driving.",
     1
    ]
   ],
   "s2": [
    [
-    9.68,
+    15.694,
+    "Manhattan."
+   ],
+   "|",
+   [
+    16.766,
     "The"
    ],
    [
-    9.84,
-    "City"
+    16.919,
+    "chief"
    ],
    [
-    10.08,
-    "Council"
+    17.148,
+    "of"
    ],
    [
-    10.48,
-    "passed"
+    17.378,
+    "NYCHA,",
+    1
    ],
    "|",
    [
-    10.8,
-    "a"
-   ],
-   [
-    10.96,
-    "ban",
-    1
-   ],
-   [
-    11.28,
-    "on"
-   ],
-   [
-    11.4,
+    18.679,
     "the"
    ],
    [
-    11.6,
-    "fastest",
+    18.756,
+    "city's"
+   ],
+   [
+    19.139,
+    "public"
+   ],
+   "|",
+   [
+    19.445,
+    "housing"
+   ],
+   [
+    19.981,
+    "authority,"
+   ],
+   "|",
+   [
+    20.593,
+    "is"
+   ],
+   [
+    20.746,
+    "stepping",
     1
    ],
    [
-    12.16,
-    "e-bikes.",
+    21.053,
+    "down",
     1
    ],
    "|",
    [
-    13.12,
-    "Sales"
+    21.512,
+    "December",
+    1
    ],
    [
-    13.52,
-    "would"
-   ],
-   [
-    13.68,
-    "end"
-   ],
-   [
-    14,
-    "after"
-   ],
-   [
-    14.32,
-    "a"
-   ],
-   [
-    14.48,
-    "year.",
+    21.818,
+    "31st.",
     1
    ],
    "|",
    [
-    15.2,
-    "Next"
+    22.967,
+    "The"
    ],
    [
-    15.44,
-    "stop,"
+    23.12,
+    "finance"
    ],
    [
-    16.12,
-    "the"
-   ],
-   [
-    16.24,
-    "mayor.",
-    1
+    23.579,
+    "chief"
    ],
    "|",
    [
-    17.04,
-    "Delivery"
+    23.885,
+    "will"
    ],
    [
-    17.52,
-    "workers"
+    24.038,
+    "run"
    ],
    [
-    17.92,
-    "protested.",
-    1
+    24.191,
+    "it"
+   ],
+   [
+    24.344,
+    "for"
+   ],
+   [
+    24.536,
+    "now."
    ]
   ],
   "s3": [
    [
-    19.12,
-    "In"
-   ],
-   [
-    19.32,
-    "Manhattan,"
+    25.34,
+    "Queens."
    ],
    "|",
    [
-    20.08,
+    26.335,
+    "At"
+   ],
+   [
+    26.526,
+    "Kaufman"
+   ],
+   [
+    26.986,
+    "Astoria"
+   ],
+   [
+    27.407,
+    "Studios,"
+   ],
+   "|",
+   [
+    28.249,
     "the"
    ],
    [
-    20.32,
-    "average"
+    28.402,
+    "mayor"
    ],
    [
-    20.56,
-    "office"
-   ],
-   "|",
-   [
-    20.96,
-    "asking"
-   ],
-   [
-    21.36,
-    "rent"
-   ],
-   [
-    21.64,
-    "reached"
+    28.632,
+    "unveiled"
    ],
    "|",
    [
-    22.08,
-    "$79.94",
-    1
-   ],
-   [
-    24.24,
+    29.091,
     "a"
    ],
    [
-    24.32,
-    "square"
+    29.167,
+    "plan"
    ],
    [
-    24.8,
-    "foot,"
-   ],
-   "|",
-   [
-    25.28,
-    "Colliers"
+    29.474,
+    "to"
    ],
    [
-    25.84,
-    "says."
+    29.703,
+    "win"
    ],
    "|",
    [
-    26.4,
-    "That"
+    30.01,
+    "more"
    ],
    [
-    26.64,
-    "is"
-   ],
-   [
-    26.96,
-    "nearly",
+    30.316,
+    "film",
     1
    ],
    [
-    27.36,
-    "a",
+    30.622,
+    "work.",
+    1
+   ],
+   "|",
+   [
+    31.311,
+    "The"
+   ],
+   [
+    31.464,
+    "city"
+   ],
+   [
+    31.885,
+    "issued"
+   ],
+   "|",
+   [
+    32.153,
+    "998",
     1
    ],
    [
-    27.6,
-    "record.",
+    33.301,
+    "film",
     1
+   ],
+   [
+    33.531,
+    "permits",
+    1
+   ],
+   "|",
+   [
+    33.952,
+    "in"
+   ],
+   [
+    34.067,
+    "October."
    ]
   ],
   "s4": [
    [
-    28.56,
-    "Today"
-   ],
-   [
-    29.04,
-    "is"
-   ],
-   [
-    29.2,
-    "a"
-   ],
-   [
-    29.36,
-    "Gridlock",
-    1
-   ],
-   [
-    29.92,
-    "Alert",
-    1
-   ],
-   [
-    30.32,
-    "Day.",
-    1
+    35.139,
+    "Brooklyn."
    ],
    "|",
    [
-    30.96,
-    "This"
-   ],
-   [
-    31.24,
-    "weekend,"
-   ],
-   "|",
-   [
-    31.8,
-    "there"
-   ],
-   [
-    31.92,
-    "are"
-   ],
-   [
-    32.16,
-    "no",
+    36.057,
+    "No",
     1
    ],
    [
-    32.4,
-    "C",
+    36.364,
+    "3",
     1
    ],
    [
-    32.64,
-    "trains.",
-    1
-   ],
-   "|",
-   [
-    33.44,
-    "And"
-   ],
-   [
-    33.6,
-    "from"
-   ],
-   [
-    33.76,
-    "late"
-   ],
-   [
-    33.92,
-    "tonight"
-   ],
-   "|",
-   [
-    34.28,
-    "to"
-   ],
-   [
-    34.4,
-    "early"
-   ],
-   [
-    34.72,
-    "Monday,"
-   ],
-   "|",
-   [
-    35.44,
-    "no",
-    1
-   ],
-   [
-    35.76,
-    "A",
-    1
-   ],
-   [
-    36,
+    36.67,
     "trains",
     1
    ],
    "|",
    [
-    36.48,
+    37.129,
     "between"
    ],
    [
-    36.8,
-    "168th",
-    1
+    37.512,
+    "Crown"
+   ],
+   [
+    37.818,
+    "Heights,"
    ],
    "|",
    [
-    37.8,
+    38.431,
+    "Utica"
+   ],
+   [
+    38.813,
+    "Avenue,"
+   ],
+   "|",
+   [
+    39.349,
     "and"
    ],
    [
-    38,
-    "207th",
-    1
+    39.502,
+    "New"
    ],
    [
-    38.88,
-    "Streets."
+    39.732,
+    "Lots"
+   ],
+   [
+    40.038,
+    "Avenue"
    ],
    "|",
    [
-    39.68,
+    40.421,
+    "this"
+   ],
+   [
+    40.574,
+    "weekend,",
+    1
+   ],
+   "|",
+   [
+    41.187,
+    "for"
+   ],
+   [
+    41.34,
+    "urgent"
+   ],
+   [
+    41.761,
+    "repairs."
+   ],
+   "|",
+   [
+    42.641,
     "Take"
    ],
    [
-    39.88,
+    42.871,
     "the"
    ],
    [
-    40,
+    43.1,
     "free",
     1
    ],
+   "|",
    [
-    40.24,
-    "shuttle.",
+    43.33,
+    "B99",
     1
+   ],
+   [
+    44.172,
+    "shuttle"
+   ],
+   [
+    44.478,
+    "bus."
    ]
   ],
   "s5": [
    [
-    41.04,
-    "Partly"
+    45.321,
+    "Clearing"
    ],
    [
-    41.36,
-    "sunny"
-   ],
-   [
-    41.68,
+    45.818,
     "today,"
    ],
    "|",
    [
-    42.24,
+    46.316,
     "near"
    ],
    [
-    42.4,
-    "57.",
+    46.545,
+    "66.",
     1
    ],
    "|",
    [
-    43.6,
+    47.885,
+    "Sunday,"
+   ],
+   [
+    48.306,
+    "near"
+   ],
+   [
+    48.459,
+    "53.",
+    1
+   ],
+   "|",
+   [
+    49.608,
     "Rain",
     1
    ],
    [
-    43.88,
-    "after"
+    49.914,
+    "Sunday"
    ],
    [
-    44.08,
-    "10"
-   ],
-   [
-    44.32,
-    "tonight."
+    50.297,
+    "night"
    ],
    "|",
    [
-    45.12,
-    "Saturday,"
+    50.526,
+    "into"
    ],
    [
-    45.84,
-    "near"
-   ],
-   [
-    46,
-    "65.",
-    1
+    50.833,
+    "Monday."
    ]
   ],
   "s6": [
    [
-    50.72,
-    "Which"
+    51.828,
+    "Manhattan,"
    ],
    [
-    50.96,
+    52.632,
+    "Brooklyn,"
+   ],
+   "|",
+   [
+    53.282,
+    "Queens,"
+   ],
+   [
+    53.933,
+    "the"
+   ],
+   [
+    54.048,
+    "Bronx,"
+   ],
+   "|",
+   [
+    54.737,
+    "Staten"
+   ],
+   [
+    55.12,
+    "Island:"
+   ],
+   "|",
+   [
+    55.923,
+    "which"
+   ],
+   [
+    56.115,
     "borough",
     1
    ],
    "|",
    [
-    51.28,
+    56.421,
     "are"
    ],
    [
-    51.44,
+    56.574,
     "you"
    ],
    [
-    51.6,
+    56.727,
     "in?"
    ]
   ],
   "s7": [
    [
-    52.28,
+    57.34,
     "Follow"
    ],
    [
-    52.56,
+    57.722,
     "TONY.",
     1
    ]

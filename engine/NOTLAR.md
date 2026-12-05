@@ -103,3 +103,12 @@ Motoru indirirken `three/poses.bin` de indirilmeli. Yeniden üretmek için `scri
 - `street` (diğer konular): ışıklı tek kapı, geçen insanlar.
 - `hit` (0–1, isteğe bağlı, `dots` ve `ride`): dönüm anının sahne içindeki yeri.
 Olay anı, silah, yaralanma gösterilmez. Rol renkli polis / şüpheli / mağdur anlatımı gereken haberde eski `incident` türü kullanılır. Reşit olmayan karışmışsa `particles: null`.
+
+## Dersler (5 Aralık 2026)
+- `dots` yükselen sayıda (from < to) noktalar amber, düşende kırmızı (cinema.js). Kamera biraz uzaklaştırıldı, etiket y 520: manşet ve kartla çakışmıyor. Sıfırdan dolan sayı için `from:0`, `hit:0.02` (yoksa sahne başta boş kalıyor).
+- Odometre `odoAt` kart `at` değerinden en çok 0,1 sn sonra olsun; yoksa kartta "000" bekliyor.
+- Seslendirme uzun çıkarsa kurguda `atempo=1.045` doğal kalıyor; altyazı ve sahne zamanlarını aynı oranla böl.
+- ElevenLabs üretim sonucu (creative_get_flow_run_status) kelime zamanlarını veriyor; ayrıca transkripsiyon gerekmedi.
+- Hafta sonu metro için resmi kaynak: mta.info "MTA Weekender" yazısı (hat simgeleri metinde düşebiliyor; ikinci kaynakla eşleştir).
+- Yalnız parçacık sahnesi değişirse o kare aralığını yeniden render edip son kodlamada trim+concat ile yerleştirmek yeterli.
+- NWS MapClick adresini arama sonucundan al; elle yazılan koordinatlı adres izin istiyor ve zamansız oturumda takılıyor.
