@@ -145,3 +145,15 @@ Referans kod: `engine/reference/particle-chase/` (7 sn polis araç kovalamacası
 - Şu an yalnız `chase` bu seviyede. `crash`, `housing`, `film`, `shuttle`, `ride` ve diğerleri eski çizimde: haberde kullanılacaksa ana nesnesini `detail()` ile yeniden kur ve test karesi al.
 - İnsan figürleri bu yöntemle henüz denenmedi.
 - Nesne bu seviyede kurulamadıysa teslim mesajında açıkça söyle.
+
+## Ken Burns yönetmenliği (`kind: "kenburns"`, 5 Aralık 2026, Cicero istedi ve motora kalıcı eklenmesini söyledi)
+Yeni haber sahnelerinde varsayılan yönetmenlik budur; kamera, kurgu ve sahne tasarımında yukarıdaki sert kesmeli yönetmen kurgusunun yerine geçer. Kod: `three/kenburns.js`. Kullanım: `"particles":{"kind":"kenburns","scene":"crash","seed":4}`.
+
+- Her haber için sıfırdan bir tablo yazılır (yeni mekân, yeni anlatım). Eski sahneye eklenti yapılmaz. Dosyadaki dört sahne 5 Aralık 2026 haberlerine özeldir (tabela adları, tarih, sayılar kodun içinde); `signs`/`day` gibi ayarlar okunmaz. Yeni habere olduğu gibi kullanılmaz.
+- Kamera: ağır kaydırma ve uzaklaşma/yakınlaşma, uzun odak (FOV 28). Sarsıntı, patlama, sert kesme yok. Planlar yumuşak geçişle (en çok 0.35 sn yarım pencere) bağlanır.
+- Plan tanımı: `{t, a:{c,w,yaw,pitch}, b:{...}, ap}`; `t` sahnenin oranı (0-1), `c` bakılan nokta, `w` kadraja sığan genişlik (m). Anlatım sırası seslendirmeyle eşlenir: detay → bütün, ya da bir nesneden diğerine.
+- Kadraj: konu başlık ile kartlar arasındaki bantta kalır (tasarım y yaklaşık 500-1100). Test karesinde başlık ve kart altında kalan önemli ayrıntı düzeltilir.
+- Tek hareket kaynağı kamera ve ışıktır (lamba yanması, kare kare aydınlanma). `tick(u,f)` bunun için.
+- Sayı anlatılıyorsa nesne sayısı gerçek sayıya eşit olur (255 proje = 255 kare).
+- Etik sınırlar aynen geçerli: olay anı, yaralanma, silah, hareket ettirilen kaza aracı yok; bu tablolarda insan figürü yok. Mekânlar temsilidir; "ILLUSTRATION · NOT THE EVENT" etiketi kalır.
+- Render süresi eskisinden uzundur (yazılım WebGL, geçişlerde kare iki kez çizilir; bu ortamda kare başına yaklaşık 0.3-3 sn). Parçaları iki paralel işte ve `nohup` ile al.
